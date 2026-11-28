@@ -661,6 +661,8 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   came out at 2,998 triangles, its map baked on its own unwrap: clean, a little softer than the 8k — now in the game (8k → 3k).
   Meshy's Smart Topology still makes the better hard-surface low-poly (flat faces, sharp edges: fence bars, the crypt, the gate);
   Pixal3D this way suits the soft and worn things (trees, statues, weathered stones).
+  Then the person's Meshy gothic headstone came (Smart Topology, 1,584 triangles, closed, its base flat — level as it came): crisper
+  than both Pixal3D ones, carved on both faces — it is the one in the game now (8k → 1.6k). A shade lighter than the others.
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.
