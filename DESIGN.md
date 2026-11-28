@@ -684,6 +684,11 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
 - Zhao Yun's bow and quiver remeshed again in Meshy by the person (with their textures): bow 4.1k → 1.25k, quiver 5.1k → 1.55k
   triangles; hero_zyweap.glb 13.4k → 6.9k, 0.98 → 0.75 MB. The bow came with no string stubs left (bl_zy_weapons.py found its
   string by them): with none, the string runs tip to tip where the recurved limbs reach furthest out.
+- Hidden faces (the person: are there faces buried inside the shrine and the angel to dig out?): tools/hiddenview.html draws a
+  model with each triangle its own flat colour from 1,500 directions (orthographic, 2048², the upper sphere to a little below the
+  horizon) and lists every triangle that lands on a pixel; tools/hidden-faces.mjs drops the rest (run by a small playwright
+  script, /tmp/hidden.py). The shrine had 15% never seen (small faces deep in its crevices, 10% of its area): 10,654 → 9,082, its
+  turntable pixel for pixel the same. The angel, the dead tree, the sarcophagus and the fence bay had next to none (0.1–3%).
 - The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless
