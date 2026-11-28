@@ -329,13 +329,15 @@ export class Floor {
     // (&big=1: the painting's own painted path, the stones put away — the person, Nov 27: paint the whole ground first, then lay
     // things on it; a path wants doing together with what's under it. &big=1&stones=1: the stones on it, the painting dark under them)
     if (PAINT) { const qs = new URLSearchParams(location.search), BIG_STONES = qs.has('stones'), how = qs.get('path'), cellsIn = qs.has('wide') && how !== 'slab' && !PAINT_FLAT ? wide : pathCells; // (&path=slab: the slabs laid by code)
-      const pset = new Set(cellsIn), under = (x, z) => { let d = 9; const X = Math.floor(x), Z = Math.floor(z); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (pset.has((Z + j) * W + X + i)) d = Math.min(d, Math.hypot(Math.max(X + i - x, 0, x - X - i - 1), Math.max(Z + j - z, 0, z - Z - j - 1))); return 1 - smooth(0.02, 0.2, d); };
-      this.group.add(PAINT_BIG ? bigGround(7, 7, 33, 33, qs.get('bigimg') ? `assets/ground/${qs.get('bigimg').replace(/[^\w-]/g, '')}.jpg` : undefined, qs.has('det') ? +qs.get('det') : undefined, BIG_STONES ? under : null) : this.campGround(cellsIn, graves, W)); this.group.add(groundFog([8, 8, 32, 32], 20, 20));
+      const pset = new Set(cellsIn), under = (x, z) => { let d = 9; const X = Math.floor(x), Z = Math.floor(z); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (pset.has((Z + j) * W + X + i)) d = Math.min(d, Math.hypot(Math.max(X + i - x, 0, x - X - i - 1), Math.max(Z + j - z, 0, z - Z - j - 1))); return how === 'tiles' ? 1 - smooth(0.25, 0.55, d) : 1 - smooth(0.02, 0.2, d); }; // (the tiles: wider, over the painted path's stray stones)
+      this.group.add(PAINT_BIG ? bigGround(7, 7, 33, 33, qs.get('bigimg') ? `assets/ground/${qs.get('bigimg').replace(/[^\w-]/g, '')}.jpg` : undefined, qs.has('det') ? +qs.get('det') : undefined, BIG_STONES || how === 'tiles' ? under : null) : this.campGround(cellsIn, graves, W)); this.group.add(groundFog([8, 8, 32, 32], 20, 20));
       const pc = [...cellsIn].map(k => [k % W, Math.floor(k / W)]); this.pathCells = pc; // (kept for tools: tools/ground/blocksheet.py)
       // (&path=tiles with &gen=1: GPT's six painted path tiles raised by Meshy's Relief — tools/ground/relief_tiles.py, relief-tiles.mjs —
       // one to a path cell, turned a quarter turn at random, a hair off square and off level, as if laid by hand)
+      // (&tsink=cm: each sunk that far, the stones standing out of the ground less — the person: so the tiles' grass lies with the ground's)
+      const sink = (+qs.get('tsink') || 0) / 100;
       if (how === 'tiles' && A.props.gs_tile1) for (const [x, z] of pc) { const k = 1 + Math.floor(R() * 6), r = Math.floor(R() * 4) * Math.PI / 2 + (R() - 0.5) * 0.04;
-        B.add('gs_tile' + k, x + 0.5 + (R() - 0.5) * 0.03, (R() - 0.5) * 0.008, z + 0.5 + (R() - 0.5) * 0.03, r, 1); }
+        B.add('gs_tile' + k, x + 0.5 + (R() - 0.5) * 0.03, -sink + R() * 0.004, z + 0.5 + (R() - 0.5) * 0.03, r, 1); }
       const st = PAINT_FLAT || (PAINT_BIG && !BIG_STONES) || how === 'tiles' ? null : how === 'slab' ? stonePath(pc, W) : how === 'flat' ? tilePath(pc, W) : how === 'seg' ? tilePath3d(pc, W) : cutPath(pc, W); if (st) this.group.add(st); } // (&path=flat: the blocks as flat pictures; &path=seg: the blocks' own stones)
     B.add('coffin', 17.4, 0, 11.8, Math.PI / 2, 0.5); this.block(17, 11); this.block(17, 12); this.coffin = { x: 17.4, z: 11.8 }; // hides the easter-egg gatling (see openCoffin)
     B.add('post_skull', 11.2, 0, 17.6, 0, 0.5); this.block(11, 17); B.add('skull_candle', 17.4, 0, 14.5, 0, 0.5); this.block(17, 14);

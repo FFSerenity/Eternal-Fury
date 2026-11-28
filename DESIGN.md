@@ -629,6 +629,15 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   tiles' corners; joints at the ground, stone tops 6 cm up, the rim dropping under it) and its colour from the painting itself (the
   white round it filled from the nearest paint, darker); tools/relief-tiles.mjs simplifies each with meshoptimizer (8 mm: ~1k
   triangles a tile; 2 mm keeps ~6k) and writes it as a GLB. One to a path cell, a quarter turn at random, a hair off square.
+  Then (the person: the relief's stone tops are dished): Meshy guesses height from brightness and the painting lights each stone's
+  rim — 85% of the stones came out with middles ~15% of their height below their rims. So only the outlines and fine detail are
+  taken from it now: stones are what stands above the joints and isn't olive (the painted grass is R≈G, B low — the tufts Meshy had
+  raised as lumps lie flat with the joints), holes filled; each gets a quarter-round edge 1.6 cm wide up to its own top (its height in
+  Meshy's map, 0.7–1.1 of 5 cm), a 4 mm crown, and Meshy's cracks and pits laid back on (a 2.5 px high-pass: down fully, up a
+  quarter). The colour moved toward the camp's (gains measured in the game against the painted path: stones ×1.30/1.37/1.26, the
+  green ×1.12/1.15/1.1). Under the tiles the painting's own path gives way to earth and moss (bigGround's under mask, wider for
+  tiles), and `&tsink=cm` sinks them: at 1.5 cm the joints go under the ground, the earth shows between the stones and the tiles'
+  square edges disappear — stones set in the ground (the person's ask: the tiles' grass level with the ground's).
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.
