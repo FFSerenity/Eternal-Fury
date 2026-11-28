@@ -56,9 +56,23 @@ for t, (x0, y0, x1, y1) in enumerate(bi):
   # (the sheet's white round the tile would paint the rim: each white pixel takes its nearest painted one's colour, darker)
   off = ndimage.binary_dilation(crop.min(axis=2) > 225, iterations=2); _, (iy, ix) = ndimage.distance_transform_edt(off, return_indices=True)
   crop[off] = crop[iy[off], ix[off]] * 0.55
+  YY, XX = np.mgrid[r0:r1, c0:c1]; sb = ndimage.map_coordinates(stone.astype(float), [YY * sy + cy, XX * sx + cx], order=1) > 0.5
+  # the light painted in taken out of the stones (the person: GPT's shadows are deep, and a tile turned round shows them pointing
+  # another way): each stone's rim — lit on one side, shadowed on the other — takes the colour from just inside it, and the broad
+  # light across its face is evened out (its brightness divided by a blur of it, within the stone); the relief's own shape is lit
+  # in the game instead. RIM: the rim's width, SOFT: the blur (sheet px). (DELIGHT=0: as painted.)
+  if E.get('DELIGHT', '1') != '0':
+    RIM, SOFT = float(E.get('RIM', 10)), float(E.get('SOFT', 14)); dist_s = ndimage.distance_transform_edt(sb); core = dist_s >= RIM
+    _, (iy, ix) = ndimage.distance_transform_edt(~core, return_indices=True); rim = sb & ~core; ext = crop[iy, ix]
+    wc = ndimage.gaussian_filter(core.astype(float), RIM * 0.6)[..., None]; blur = np.stack([ndimage.gaussian_filter(crop[..., c] * core, RIM * 0.6) for c in range(3)], -1) / np.maximum(wc, 1e-3)
+    crop[rim] = (0.5 * ext + 0.5 * blur)[rim]  # (the nearest inside colour alone drew streaks out to the edge: half of it blurred)
+    L = crop @ np.array([0.3, 0.59, 0.11]); w = ndimage.gaussian_filter(sb.astype(float), SOFT); Lb = ndimage.gaussian_filter(L * sb, SOFT) / np.maximum(w, 1e-3)
+    lab_s, ns = ndimage.label(sb); mL = np.array(ndimage.mean(L, lab_s, range(1, ns + 1))); Lm = np.where(sb, mL[np.maximum(lab_s, 1) - 1], 1)
+    crop[sb] *= np.clip(Lm / np.maximum(Lb, 1), 0.7, 1.45)[sb][:, None]
+    # and an edge darkened all the way round instead (no side lit: it reads the same turned any way), so the stones keep their outline
+    AO = float(E.get('AO', 0.7)); k = np.clip(dist_s / (RIM * 1.3), 0, 1); crop[sb] *= (AO + (1 - AO) * k * k * (3 - 2 * k))[sb][:, None]
   # the colour toward the camp's: the stones by GAIN, the rest (moss, grass, joints) by GGAIN
-  YY, XX = np.mgrid[r0:r1, c0:c1]; st = ndimage.map_coordinates(stone.astype(float), [YY * sy + cy, XX * sx + cx], order=1) > 0.5
-  st = ndimage.gaussian_filter(st.astype(float), 1.5)[..., None]; crop = crop * (st * GAIN + (1 - st) * GGAIN)
+  st = ndimage.gaussian_filter(sb.astype(float), 1.5)[..., None]; crop = crop * (st * GAIN + (1 - st) * GGAIN)
   Image.fromarray(crop.clip(0, 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS).save(f'{out}/tile{t + 1}.png')
   pos = np.stack([px, hh, pz], -1).astype(np.float32).reshape(-1, 3); uv = np.stack([u, v], -1).astype(np.float32).reshape(-1, 2)
   pos.tofile(f'{out}/tile{t + 1}.pos'); uv.tofile(f'{out}/tile{t + 1}.uv'); meta['tiles'].append({ 'n': N, 'box': [x0, y0, x1, y1] })

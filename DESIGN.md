@@ -638,6 +638,11 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   green ×1.12/1.15/1.1). Under the tiles the painting's own path gives way to earth and moss (bigGround's under mask, wider for
   tiles), and `&tsink=cm` sinks them: at 1.5 cm the joints go under the ground, the earth shows between the stones and the tiles'
   square edges disappear — stones set in the ground (the person's ask: the tiles' grass level with the ground's).
+  Then (the person: GPT painted the shadows deep, and a tile turned round shows them pointing another way): the light is taken
+  out of the stones' paint (relief_tiles.py, DELIGHT): each stone's rim — lit one side, shadowed the other — takes the colour from
+  10 px inside it (half the nearest, half a blur: the nearest alone drew streaks), the broad light across its face is evened (its
+  brightness over a 14 px blur of it, within the stone, 0.7–1.45), and its edge is darkened all the way round instead (to 0.7 at the
+  very edge), so it keeps its outline whichever way it is turned; the relief is lit in the game.
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.
