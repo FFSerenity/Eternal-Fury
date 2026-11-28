@@ -653,6 +653,8 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   tangled topology) — the person will remake them in Meshy. (Found on the way: slim-gen3d fed a model it had written itself —
   quantized — gave all-zero normals, the model black; it dequantizes first now.) The Celtic cross now stands once only, at a plot
   drawn at random, the rest the three headstones; the angel 0.7 m to the screen's right, (12.7, 28.7), off the tree's roots.
+- The lantern post from Meshy (the person: High Detail with Add Low-Poly — 1,748 triangles as it came, textured; one 4-edge hole
+  closed): its arm points the way the Pixal3D post's did (−x), so it drops into the same places — 4 posts 16.8k → 7k.
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.
