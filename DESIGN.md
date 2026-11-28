@@ -649,6 +649,10 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
 - The fence bay down to 700 triangles (slim-gen3d ERR=0.03 from the filled Meshy bay; 500 thinned the rails to broken lines):
   42 bays 72k → 29k, no change to be seen at the game's distance. The headstone kinds are drawn at random each load: gothic and
   old (8k each) came to 11 of the 14 in one count, 88k — they are the next to bring down.
+  Tried: the gothic and old headstones from their 8k down to 3k and 2k fold faces over again (black patches; Pixal3D's
+  tangled topology) — the person will remake them in Meshy. (Found on the way: slim-gen3d fed a model it had written itself —
+  quantized — gave all-zero normals, the model black; it dequantizes first now.) The Celtic cross now stands once only, at a plot
+  drawn at random, the rest the three headstones; the angel 0.7 m to the screen's right, (12.7, 28.7), off the tree's roots.
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.

@@ -309,9 +309,12 @@ export class Floor {
     // (the 14 places the concept picture has them — the person, Nov 28: as many as there, where they are there; rows 3 m apart on a
     // 2 m grid, a gap here and there)
     const PLOTS = { 19: [11, 13, 15, 17], 22: [11, 15, 17], 25: [9, 11, 15, 17], 28: [9, 15, 17] };
-    for (const z of [19, 22, 25, 28]) for (const x of PLOTS[z]) { const cx = x, cz = z; if (pathCells.has(cz * W + cx) || pathCells.has((cz + 1) * W + cx)) continue;
+    // (&gen=1: the Celtic cross once only, at one plot drawn at random — the person, Nov 28; the rest the three headstones)
+    const plots = []; for (const z of [19, 22, 25, 28]) for (const x of PLOTS[z]) if (!pathCells.has(z * W + x) && !pathCells.has((z + 1) * W + x)) plots.push([x, z]);
+    const crossAt = Math.floor(R() * plots.length);
+    for (const [pi, [cx, cz]] of plots.entries()) {
       const name = GR[Math.floor(R() * GR.length)], gx = cx + 0.5 + (R() - 0.5) * 0.2, gz = cz + 0.5 + (R() - 0.5) * 0.2, gr = (R() - 0.5) * 0.25;
-      let gp = name, gs = GS; if (GEN) { const [gn, gh] = GEN_GR[Math.floor(R() * GEN_GR.length)]; gp = gn; gs = GSC(gn, gh) * (0.92 + R() * 0.16); }
+      let gp = name, gs = GS; if (GEN) { const [gn, gh] = pi === crossAt ? GEN_GR[3] : GEN_GR[Math.floor(R() * 3)]; gp = gn; gs = GSC(gn, gh) * (0.92 + R() * 0.16); }
       B.add(gp, gx, 0, gz, gr, gs);
       // (its patch under it, turned with it — the person, Nov 28: the soil of the mound goes under the stone, the moss round it a
       // ring that follows the stone; so not square to the screen as the other patches, and as wide as the stone's foot allows)
@@ -321,7 +324,7 @@ export class Floor {
       if (name.startsWith('grave_')) this.block(cx, cz + 1); }
     const nearPath = (x, z) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (pathCells.has((Math.floor(z) + j) * W + Math.floor(x) + i)) return true; return false; };
     // (&gen=1: the generated statue and sarcophagus where the person's effect picture has them — its camera is our own, so traced back exactly)
-    if (GEN) for (const [n, x, z, r, h, cells] of [['gs_angel', 12.2, 29.2, Math.PI * 0.25, 2.3, [[12, 29]]], ['gs_sarcophagus', 27.5, 23.9, 0, 0.62, [[26, 23], [27, 23], [28, 23]]]])
+    if (GEN) for (const [n, x, z, r, h, cells] of [['gs_angel', 12.7, 28.7, Math.PI * 0.25, 2.3, [[12, 28]]], ['gs_sarcophagus', 27.5, 23.9, 0, 0.62, [[26, 23], [27, 23], [28, 23]]]])
       if (A.props[n]) { B.add(n, x, 0, z, r, GSC(n, h)); for (const [cx, cz] of cells) this.block(cx, cz); skirt(n === 'gs_angel' ? 'angel' : 'sarc', x, z); }
     for (let i = 0; i < 14; i++) { const x = 9 + R() * 21, z = 9 + R() * 21; if (g[Math.floor(z) * W + Math.floor(x)] === 1 && !nearPath(x, z)) B.add(['bone_A', 'bone_B', 'ribcage', 'pumpkin_yellow_small'][Math.floor(R() * 4)], x, 0.03, z, R() * 6.28, 0.5); }
     for (const [x, z] of [[27.5, 13.5], [29.5, 23.5], [19.5, 10.5]]) { B.add('pumpkin_orange_jackolantern', x, 0, z, R() * 6.28, 0.5); this.block(Math.floor(x), Math.floor(z)); this.glow(x, 0.35, z, 0xff9a30, 0.9, 0.7); }

@@ -10,7 +10,7 @@
 // AXIS=1: stood on its axis of turning instead (barrels, urns, round stands). FRONT=1: the side whose upper part reaches out farther (a weapon rack's hooks) toward +z
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { weld, simplify, dedup, prune, textureCompress, quantize, getBounds, transformMesh } from '@gltf-transform/functions';
+import { weld, simplify, dedup, prune, textureCompress, quantize, dequantize, getBounds, transformMesh } from '@gltf-transform/functions';
 import { MeshoptSimplifier, MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
 
@@ -23,7 +23,8 @@ const tris = () => root.listMeshes().reduce((n, m) => n + m.listPrimitives().red
 const t0 = tris();
 // (tangents are rebuilt by three.js when needed; dropping them lets the simplifier merge more)
 for (const m of root.listMeshes()) for (const p of m.listPrimitives()) { const t = p.getAttribute('TANGENT'); if (t) { p.setAttribute('TANGENT', null); t.dispose(); } }
-await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, TRIS / t0), error: +(process.env.ERR || 0.004), lockBorder: process.env.LOCK === '1' }));
+// (dequantize first: a model this tool already wrote comes in quantized, and its normals came out all zero — the headstones, Nov 28)
+await doc.transform(dequantize(), weld(), simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, TRIS / t0), error: +(process.env.ERR || 0.004), lockBorder: process.env.LOCK === '1' }));
 if (process.env.WEAPON === '1') standUp(+(process.env.GRIP || 0.22));
 if (process.env.CLEAN === '1') dropBits();
 // FLAT=1: after levelling, its underside measured again over a wider band (the downward faces within 8% of its height of the bottom,
