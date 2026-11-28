@@ -232,6 +232,6 @@ export function buildWilds(F, B, grp) {
   for (const p of F.wprops) { if (p.n === 'chest') placeStand(F, B, p.x, p.z, p.r); else B.add(p.n, p.x, p.y, p.z, p.r, p.s, p.ys); } // (a ruin's stand: its item on it — loot.js)
   for (const l of F.wlights) { F.glow(l.x, l.y, l.z, l.col, l.size, l.op); if (l.torch) F.torch(l.x, l.y + 0.2, l.z, l.torch); }
   // the gates in the camp fence
-  for (const gt of F.gates) B.add('arch_gate_open', gt.rot ? 31.95 : gt.x, 0, gt.rot ? gt.z : 31.95, gt.rot, 0.9);
+  for (const gt of F.gates) B.add(F.genGate ? 'gs_gate' : 'arch_gate_open', gt.rot ? 31.95 : gt.x, 0, gt.rot ? gt.z : 31.95, gt.rot, F.genGate || 0.9); // (world.js genGate)
   FB.build(grp, 12);
 }

@@ -82,15 +82,20 @@ export class Floor {
     const g = this.g = new Uint8Array(W * H);
     for (let z = 8; z < 32; z++) for (let x = 8; x < 32; x++) g[z * W + x] = 1;
     // the crypt sits with its door centred on cell column 14, so the doorway on its plinth is one walkable cell
-    const crypt = { x: 14.5, z: 12.4, s: 0.65 }; this.crypt = crypt;
+    // (&gen=1, the painted camp: the generated crypt — GPT design → Meshy, Nov 28; longer than the KayKit one, its door on a narrow end,
+    // turned to face +z. It stands on three steps, its doorway 0.56 m up them. lift: [height, foot of the steps, their run]; box: where
+    // pointing at it means its door, ui.js [cx, cz, half width, half depth])
+    const gc = PAINT && A.props.gs_crypt && new URLSearchParams(location.search).has('gen');
+    const crypt = gc ? { x: 14.5, z: 12.255, s: 6.5, gen: true, lift: [0.5, 15.15, 0.9], box: [14.5, 12.17, 1.95, 3.0] }
+      : { x: 14.5, z: 12.4, s: 0.65, lift: [0.26, 15.08, 0.3], box: [14.5, 12.4, 2.0, 2.65] }; this.crypt = crypt;
     for (let z = 9; z <= 14; z++) for (let x = 12; x <= 16; x++) g[z * W + x] = 2;
     g[14 * W + 14] = 1;
     this.start = { x: 21, y: 22, w: 5, h: 5, cx: 23.5, cy: 24.5 }; this.rooms = [this.start]; this.end = this.start;
-    this.stairs = { x: 14.5, z: 14.4 }; // the portal in the doorway
+    this.stairs = { x: 14.5, z: gc ? 14.25 : 14.4 }; // the portal in the doorway (the generated crypt's: at the top of its steps)
     genWilds(this, R);
   }
-  // standing height: the crypt's plinth (0.26 high, front edge at z 15) under the doorway; 0 everywhere else
-  lift(x, z) { const c = this.crypt; if (!c || Math.abs(x - c.x) > 0.7 || z < c.z) return 0; return 0.26 * Math.min(1, Math.max(0, (15.08 - z) / 0.3)); }
+  // standing height: the crypt's plinth (0.26 high, front edge at z 15) or the generated crypt's steps under the doorway; 0 everywhere else
+  lift(x, z) { const c = this.crypt; if (!c || Math.abs(x - c.x) > 0.7 || z < c.z) return 0; const [h, f, run] = c.lift; return h * Math.min(1, Math.max(0, (f - z) / run)); }
   walk(x, z) { const X = Math.floor(x), Z = Math.floor(z); return X >= 0 && Z >= 0 && X < this.W && Z < this.H && this.g[Z * this.W + X] === 1; }
   block(x, z) { const i = z * this.W + x; if (this.g[i] === 1) { this.g[i] = 3; this.fields.clear(); this.nw = null; this.lab = null; return true; } return false; }
   unblock(x, z) { const i = z * this.W + x; if (this.g[i] === 3) { this.g[i] = 1; this.fields.clear(); this.nw = null; this.lab = null; } } // (a broken barrel's cell)
@@ -248,7 +253,8 @@ export class Floor {
     const W = this.W, H = this.H, g = this.g, R = this.R;
     const CUT = { cut: true }, B = new PropBatch({ crypt: CUT, fence: CUT, fence_broken: CUT, fence_pillar: CUT, arch_gate: CUT, arch_gate_open: CUT, post_lantern: CUT, post_skull: CUT,
       tree_dead_large: CUT, tree_dead_medium: CUT, tree_dead_small: CUT, tree_pine_orange_large: CUT, tree_pine_orange_medium: CUT, tree_pine_yellow_medium: CUT,
-      tree_pine_yellow_large: CUT, tree_pine_orange_small: CUT, tree_pine_yellow_small: CUT, tree_dead_large_decorated: CUT, wall_half: CUT, pillar: CUT, column: CUT, shrine: CUT, rubble_half: CUT });
+      tree_pine_yellow_large: CUT, tree_pine_orange_small: CUT, tree_pine_yellow_small: CUT, tree_dead_large_decorated: CUT, wall_half: CUT, pillar: CUT, column: CUT, shrine: CUT, rubble_half: CUT,
+      gs_crypt: CUT, gs_gate: CUT, gs_fence: CUT, gs_fence_pillar: CUT, gs_lantern: CUT, gs_deadtree: CUT, gs_angel: CUT }); // (the generated ones too, &gen=1)
     const inC = (x, z) => x >= 8 && x < 32 && z >= 8 && z < 32;
     // ground
     for (let z = 7; z < 33; z += 2) for (let x = 7; x < 33; x += 2) { const n = R() < 0.3 ? 'floor_dirt_large_rocky' : 'floor_dirt_large', r = Math.floor(R() * 4) * Math.PI / 2; // (drawn either way: the rest of the camp and the wilds come out the same)
@@ -268,10 +274,16 @@ export class Floor {
     const SKC = { grave: [0, 1.7, 0.659], lantern: [1, 1.5, 0.771], tree: [2, 3.0, 0.661], shrine: [3, 2.1, 0.714], angel: [4, 2.2, 0.859], sarc: [5, 3.2, 0.526], crypt: [6, 4.4, 0.53] };
     const skirt = (kind, x, z, k = 1, r, w0, d0) => { if (!skirtOn) return; const [c, w, a] = SKC[kind];
       SK.push(r === undefined ? [x, z, Math.PI / 4, w * k, w * k * a * 1.3, c] : [x, z, r, w0, d0, c]); }; // (r, w0, d0: laid with the prop, at that size)
-    const C = this.crypt; B.add('crypt', C.x, 0, C.z, 0, C.s); skirt('crypt', C.x, C.z + 2.2);
-    // the crypt door is a portal: swirling light fills the doorway (door face 1.4 m in front of the centre, 1.04 m wide, top at ~2.05)
-    this.portal = portalMesh(1.04, 1.8); this.portal.position.set(C.x, 0.26, C.z + 1.42); this.group.add(this.portal);
-    this.stairsGlow = this.glow(C.x, 0.45, 14.7, 0x6fb6ff, 2.6, 0.5); this.glow(C.x, 1.2, C.z + 1.55, 0x5fd0ff, 2.6, 0.45);
+    const C = this.crypt;
+    if (C.gen) { // (its door on its +x: a quarter turn the other way faces it +z. The doorway, measured on the model: 0.13 wide, the sill
+      // 0.086 up, a pointed arch to 0.38, the dark back of its recess 0.235 out from the centre — 0.84 x 1.9 m here, 1.53 m out)
+      B.add('gs_crypt', C.x, 0, C.z, -Math.PI / 2, C.s); skirt('crypt', C.x, 14.7);
+      this.portal = portalMesh(0.84, 1.9, 0.3); this.portal.position.set(C.x, 0.56, C.z + 0.237 * C.s); this.group.add(this.portal);
+      this.stairsGlow = this.glow(C.x, 0.75, 14.6, 0x6fb6ff, 2.6, 0.5); this.glow(C.x, 1.5, C.z + 0.27 * C.s, 0x5fd0ff, 2.4, 0.45); }
+    else { B.add('crypt', C.x, 0, C.z, 0, C.s); skirt('crypt', C.x, C.z + 2.2);
+      // the crypt door is a portal: swirling light fills the doorway (door face 1.4 m in front of the centre, 1.04 m wide, top at ~2.05)
+      this.portal = portalMesh(1.04, 1.8); this.portal.position.set(C.x, 0.26, C.z + 1.42); this.group.add(this.portal);
+      this.stairsGlow = this.glow(C.x, 0.45, 14.7, 0x6fb6ff, 2.6, 0.5); this.glow(C.x, 1.2, C.z + 1.55, 0x5fd0ff, 2.6, 0.45); }
     this.torches.push({ x: C.x, y: 0.6, z: 15.6, r: 2.8, ph: 0 });
     // lantern posts along the paths
     // (beside the paths, each lamp hung out over the path's edge — the person, Nov 28: two stood on the path; no longer snapped to a
@@ -336,12 +348,15 @@ export class Floor {
     // ends in the next one's pillar. A run that ends at a gate gets a pillar on its own there (gs_fence_pillar: cut out of the bay by
     // tools/cutpart.mjs, its open side turned toward the wall coming in, which hides it). Bays are fitted to their run: n of them,
     // each run length ÷ n (1.95–2 m). The pillar's middle stands 10.9% of the bay's length in from its end (its cap's tip, measured).
+    // (&gen=1: the generated gate — GPT design → Meshy, Nov 28 — at the three gaps, here and in the wilds (wilds.js); its pillars' middles
+    // 0.34 out from its centre, so scaled to stand them on the gap's edges 4 m apart)
+    this.genGate = PAINT && A.props.gs_gate && new URLSearchParams(location.search).has('gen') ? 2 / 0.34 : 0;
     const gf = PAINT && A.props.gs_fence && new URLSearchParams(location.search).has('gen');
     if (gf) { const w = propGeo('gs_fence').box.max.x - propGeo('gs_fence').box.min.x, PC = 0.109;
       const run = (sx, sz, ex, ez, gate) => { const len = Math.hypot(ex - sx, ez - sz), n = Math.max(1, Math.round(len / 2)), L = len / n, dx = (ex - sx) / len, dz = (ez - sz) / len;
         const sc = L / (w * (1 - PC)), off = (0.5 - PC) * w * sc, r = Math.atan2(-dz, dx);
         for (let k = 0; k < n; k++) { const px = sx + dx * k * L, pz = sz + dz * k * L; B.add('gs_fence', px + dx * off, 0, pz + dz * off, r, sc); }
-        if (gate && A.props.gs_fence_pillar) B.add('gs_fence_pillar', ex, 0, ez, r + Math.PI, sc); };
+        if (gate && A.props.gs_fence_pillar && !this.genGate) B.add('gs_fence_pillar', ex, 0, ez, r + Math.PI, sc); }; // (the generated gate's own pillar stands there)
       const N = 8.05, S = 31.95;
       run(N, N, 24, N, true); run(28, N, S, N); // north, west to east (the arch gate 24–28)
       run(S, N, S, 18, true); run(S, 22, S, S); // east, north to south (the gate 18–22)
@@ -351,7 +366,7 @@ export class Floor {
       if (!(t >= 24 && t <= 26)) B.add(brk(), t + 1, 0, 8.05, 0, 0.5);
       B.add(brk(), 8.05, 0, t + 1, Math.PI / 2, 0.5); if (t !== 22 && t !== 24) B.add(brk(), t + 1, 0, 31.95, 0, 0.5); if (t !== 18 && t !== 20) B.add(brk(), 31.95, 0, t + 1, Math.PI / 2, 0.5); }
       for (const [x, z] of [[8.05, 8.05], [31.95, 8.05], [8.05, 31.95], [31.95, 31.95]]) B.add('fence_pillar', x, 0, z, 0, 0.5); }
-    B.add('arch_gate', 26, 0, 8.05, 0, 0.6);
+    if (this.genGate) B.add('gs_gate', 26, 0, 8.05, 0, this.genGate); else B.add('arch_gate', 26, 0, 8.05, 0, 0.6);
     // the wilds outside (and the forest all around)
     buildWilds(this, B, grp);
     B.build(grp);

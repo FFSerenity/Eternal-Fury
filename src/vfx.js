@@ -59,12 +59,13 @@ export class SoulChannel {
 }
 
 // ---------- the crypt door portal: a sheet of swirling blue light filling a doorway (w × h, bottom edge at y = 0) ----------
-export function portalMesh(w, h) {
+// (arch: that share of its height at the top drawn as a pointed arch, for a gothic doorway — the generated crypt's, Nov 28)
+export function portalMesh(w, h, arch = 0) {
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: { uT: { value: 0 }, uA: { value: w / h } },
+    uniforms: { uT: { value: 0 }, uA: { value: w / h }, uArch: { value: arch } },
     vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `varying vec2 vUv; uniform float uT, uA;
+    fragmentShader: `varying vec2 vUv; uniform float uT, uA, uArch;
       void main() {
         vec2 p = vec2((vUv.x - 0.5) * uA, vUv.y - 0.45);                  // aspect-correct, centre a little below the middle
         float r = length(p), a = atan(p.y, p.x);
@@ -73,6 +74,8 @@ export function portalMesh(w, h) {
         vec3 col = mix(vec3(0.03, 0.10, 0.30), vec3(0.25, 0.80, 1.0), band * 0.75);
         col += vec3(0.55, 0.9, 1.0) * exp(-r * r * 9.0) * (0.55 + 0.15 * sin(uT * 3.3));  // bright core
         float e = min(min(vUv.x, 1.0 - vUv.x) * uA, 1.0 - vUv.y);                      // distance to the frame
+        if (uArch > 0.0) { float t = (vUv.y - 1.0 + uArch) / uArch;                          // the pointed arch: its half width narrowing to the tip
+          if (t > 0.0) { float hw = 0.5 * (1.0 - t) * (1.0 + 0.8 * t), d = hw - abs(vUv.x - 0.5); if (d < 0.0) discard; e = d * uA; } }
         col += vec3(0.5, 0.95, 1.0) * smoothstep(0.12, 0.0, e) * 0.9;                    // bright rim along the frame
         float rise = fract(vUv.y * 3.0 - uT * 0.6); col += vec3(0.3, 0.7, 1.0) * smoothstep(0.92, 1.0, rise) * 0.25 * (1.0 - vUv.y);
         float fade = smoothstep(0.0, 0.06, vUv.y);                                        // softer where it meets the floor

@@ -582,7 +582,7 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   ~4.4k (its many bars). In the camp: 14 headstones, 44 fence bays, 5 trees, 4 lanterns, the angel, shrine, sarcophagus —
   a frame ~337k triangles against ~91k without them, the fence about half of it: to be brought down (a cleaner low-poly
   remesh, e.g. Meshy's, for the fence first) before this is more than a trial. The gates, the crypt and the clutter are still
-  KayKit.
+  KayKit (the gate and crypt since generated too, below).
 - The next morning (the person: 'super pretty'): some headstones stood askew — their bottoms must lie flat on the ground. slim-gen3d
   FLAT=2: after levelling, the plinth's walls (the near-upright faces in its lowest 15%) are made plumb — the up most square to all
   of them, by area; three passes (the gothic headstone 18.7° → 1°; measuring the underside instead had chased the bevels).
@@ -600,6 +600,17 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   the camp, all one way: each corner has the one pillar of the run starting there, each run fitted with n bays of its length ÷ n,
   and a run ending at a gate gets a pillar on its own — gs_fence_pillar, cut out of the bay (tools/cutpart.mjs, faces by their
   middles along x, then fillholes; 578 triangles), its open side, where the wall had joined, turned toward the wall coming in.
+- The gate and the crypt from Meshy (the person, leaving for a while: GPT designs for both, then Meshy — the same chat and Smart
+  Topology, 15 credits each; tools/ground/ref/designs/gate.png, crypt.png): gs_gate 4274 triangles (13 small holes closed), gs_crypt
+  5753 (as Meshy made it: fillholes fanned its 25 loops across the walls, smearing the map — left open; slim-gen3d LEVEL=0 only
+  places it). `&gen=1` puts the gate at all three gaps (world.js genGate; wilds.js for the east and south): its pillars' middles
+  0.34 out from its centre, scaled so they stand on the gap's edges 4 m apart (~5 m high), the gap's own pillar left out. The crypt
+  has its door on a narrow end (model +x), so it is turned to face +z, 6.5× (6.2 m long, 3.9 wide, 4.8 high), filling the KayKit
+  one's blocked cells; measured on the model by casting rays: a doorway 0.84 × 1.9 m with a pointed arch, its sill 0.56 m up three
+  steps whose foot is at z 15.15. So the crypt now carries its own lift ([height, foot, run]: walking up the steps), the box
+  pointing at it picks (ui.js), and the portal (vfx.js portalMesh's arch: the top 30% cut to a pointed arch) sits at the back of
+  the doorway's recess, behind its frame; the stairs point is at the top of the steps (14.5, 14.25). Walked through: up the
+  steps and down into the crypt. The generated props that stand tall get the cut-away round the summoner, as the KayKit ones do.
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.
