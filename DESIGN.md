@@ -655,6 +655,12 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   drawn at random, the rest the three headstones; the angel 0.7 m to the screen's right, (12.7, 28.7), off the tree's roots.
 - The lantern post from Meshy (the person: High Detail with Add Low-Poly — 1,748 triangles as it came, textured; one 4-edge hole
   closed): its arm points the way the Pixal3D post's did (−x), so it drops into the same places — 4 posts 16.8k → 7k.
+- Pixal3D can make low-poly after all: its template decimates (DecimateMesh, 700,000 by default) before it unwraps and bakes the
+  texture. We had been decimating its finished 700k model afterwards, across its many small map islands — hence the folds and
+  black patches below ~8k. With DecimateMesh at 3000 (workflow gt_3d_headstone_gothic_lo3k in his ComfyUI) the gothic headstone
+  came out at 2,998 triangles, its map baked on its own unwrap: clean, a little softer than the 8k — now in the game (8k → 3k).
+  Meshy's Smart Topology still makes the better hard-surface low-poly (flat faces, sharp edges: fence bars, the crypt, the gate);
+  Pixal3D this way suits the soft and worn things (trees, statues, weathered stones).
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.
