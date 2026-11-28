@@ -266,7 +266,8 @@ export class Floor {
     // camera sees the ground (from above at a slant, grass tufts standing up), so each is laid square to the screen — its top away
     // from the camera, a quarter turn of the world — and drawn out in depth by 1.3 against that slant. [cell, width, its depth ÷ width])
     const SKC = { grave: [0, 1.7, 0.659], lantern: [1, 1.5, 0.771], tree: [2, 3.0, 0.661], shrine: [3, 2.1, 0.714], angel: [4, 2.2, 0.859], sarc: [5, 3.2, 0.526], crypt: [6, 4.4, 0.53] };
-    const skirt = (kind, x, z, k = 1) => { if (!skirtOn) return; const [c, w, a] = SKC[kind]; SK.push([x, z, Math.PI / 4, w * k, w * k * a * 1.3, c]); };
+    const skirt = (kind, x, z, k = 1, r, w0, d0) => { if (!skirtOn) return; const [c, w, a] = SKC[kind];
+      SK.push(r === undefined ? [x, z, Math.PI / 4, w * k, w * k * a * 1.3, c] : [x, z, r, w0, d0, c]); }; // (r, w0, d0: laid with the prop, at that size)
     const C = this.crypt; B.add('crypt', C.x, 0, C.z, 0, C.s); skirt('crypt', C.x, C.z + 2.2);
     // the crypt door is a portal: swirling light fills the doorway (door face 1.4 m in front of the centre, 1.04 m wide, top at ~2.05)
     this.portal = portalMesh(1.04, 1.8); this.portal.position.set(C.x, 0.26, C.z + 1.42); this.group.add(this.portal);
@@ -298,8 +299,13 @@ export class Floor {
     const PLOTS = { 19: [11, 13, 15, 17], 22: [11, 15, 17], 25: [9, 11, 15, 17], 28: [9, 15, 17] };
     for (const z of [19, 22, 25, 28]) for (const x of PLOTS[z]) { const cx = x, cz = z; if (pathCells.has(cz * W + cx) || pathCells.has((cz + 1) * W + cx)) continue;
       const name = GR[Math.floor(R() * GR.length)], gx = cx + 0.5 + (R() - 0.5) * 0.2, gz = cz + 0.5 + (R() - 0.5) * 0.2, gr = (R() - 0.5) * 0.25;
-      if (GEN) { const [gn, gh] = GEN_GR[Math.floor(R() * GEN_GR.length)]; B.add(gn, gx, 0, gz, gr, GSC(gn, gh) * (0.92 + R() * 0.16)); } else B.add(name, gx, 0, gz, gr, GS);
-      skirt('grave', gx + 0.1, gz + 0.45, 1.15 + R() * 0.2); // (its mound in front of the stone, toward +z) this.block(cx, cz); graves.push([cx + 0.5, cz + (name.startsWith('grave_') ? 1 : 0.5)]);
+      let gp = name, gs = GS; if (GEN) { const [gn, gh] = GEN_GR[Math.floor(R() * GEN_GR.length)]; gp = gn; gs = GSC(gn, gh) * (0.92 + R() * 0.16); }
+      B.add(gp, gx, 0, gz, gr, gs);
+      // (its patch under it, turned with it — the person, Nov 28: the soil of the mound goes under the stone, the moss round it a
+      // ring that follows the stone; so not square to the screen as the other patches, and as wide as the stone's foot allows)
+      const pb = propGeo(gp)?.box; if (pb) { const fx = (pb.max.x - pb.min.x) * gs, fz = (pb.max.z - pb.min.z) * gs, w = Math.max(1.6, fx * 2.7) * (0.95 + R() * 0.15);
+        skirt('grave', gx, gz, 1, gr, w, Math.max(w * 0.8, fz * 4.5)); }
+      this.block(cx, cz); graves.push([cx + 0.5, cz + (name.startsWith('grave_') ? 1 : 0.5)]);
       if (name.startsWith('grave_')) this.block(cx, cz + 1); }
     const nearPath = (x, z) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (pathCells.has((Math.floor(z) + j) * W + Math.floor(x) + i)) return true; return false; };
     // (&gen=1: the generated statue and sarcophagus where the person's effect picture has them — its camera is our own, so traced back exactly)

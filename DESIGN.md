@@ -583,6 +583,12 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   a frame ~337k triangles against ~91k without them, the fence about half of it: to be brought down (a cleaner low-poly
   remesh, e.g. Meshy's, for the fence first) before this is more than a trial. The gates, the crypt and the clutter are still
   KayKit.
+- The next morning (the person: 'super pretty'): some headstones stood askew — their bottoms must lie flat on the ground. slim-gen3d
+  FLAT=2: after levelling, the plinth's walls (the near-upright faces in its lowest 15%) are made plumb — the up most square to all
+  of them, by area; three passes (the gothic headstone 18.7° → 1°; measuring the underside instead had chased the bevels).
+  tools/tilt.mjs reports a .glb's base tilt. And the patch under a headstone: its soil goes under the stone, its moss ring follows
+  the stone — so that patch is laid turned with the stone and sized from its footprint (2.7× its width), not square to the screen
+  as the others are. (Fixed with it: a comment had swallowed the graves' collision the night before.)
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.

@@ -26,7 +26,30 @@ for (const m of root.listMeshes()) for (const p of m.listPrimitives()) { const t
 await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, TRIS / t0), error: +(process.env.ERR || 0.004), lockBorder: process.env.LOCK === '1' }));
 if (process.env.WEAPON === '1') standUp(+(process.env.GRIP || 0.22));
 if (process.env.CLEAN === '1') dropBits();
-if (process.env.PROP === '1') { level(); if (process.env.FLOOR === '1') dropFloor(); const b0 = getBounds(root.listScenes()[0]), c = [-(b0.min[0] + b0.max[0]) / 2, -b0.min[1], -(b0.min[2] + b0.max[2]) / 2];
+// FLAT=1: after levelling, its underside measured again over a wider band (the downward faces within 8% of its height of the bottom,
+// by area) and turned straight down, three passes — for a prop the levelling left askew (the gothic headstone, 17°; Nov 28)
+function flatten() {
+  const meas = () => { let acc = [0, 0, 0], y0 = 1e9, y1 = -1e9; const T = [];
+    for (const m of root.listMeshes()) for (const p of m.listPrimitives()) { const a = p.getAttribute('POSITION'), I = p.getIndices(); for (let i = 0; i < I.getCount(); i += 3) T.push([0, 1, 2].map(k => a.getElement(I.getScalar(i + k), []))); }
+    for (const t of T) for (const v of t) { y0 = Math.min(y0, v[1]); y1 = Math.max(y1, v[1]); }
+    for (const t of T) { const u = t[1].map((v, k) => v - t[0][k]), w = t[2].map((v, k) => v - t[0][k]), c = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], A = Math.hypot(...c);
+      if (A && (t[0][1] + t[1][1] + t[2][1]) / 3 < y0 + 0.08 * (y1 - y0) && c[1] / A < -0.5) acc = acc.map((v, k) => v - c[k]); }
+    if (process.env.FLAT === '2') { // (sides: the plinth's walls low down should stand plumb — the up that is most square to all of them, by area)
+      const S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+      for (const t of T) { const u = t[1].map((v, k) => v - t[0][k]), w = t[2].map((v, k) => v - t[0][k]), c = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], A = Math.hypot(...c);
+        if (!A || (t[0][1] + t[1][1] + t[2][1]) / 3 > y0 + 0.15 * (y1 - y0) || Math.abs(c[1] / A) > 0.6) continue; const n = c.map(v => v / A); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) S[i][j] += A * n[i] * n[j]; }
+      const tr = S[0][0] + S[1][1] + S[2][2]; let v = [0, 1, 0]; // (the smallest eigenvector: power iteration on tr·I − S)
+      for (let it = 0; it < 200; it++) { const nv = [0, 1, 2].map(i => tr * v[i] - S[i][0] * v[0] - S[i][1] * v[1] - S[i][2] * v[2]), l = Math.hypot(...nv); v = nv.map(x => x / l); }
+      return v[1] < 0 ? v.map(x => -x) : v; }
+    const l = Math.hypot(...acc); return acc.map(v => v / l); };
+  let u = meas(); const deg = u => (Math.acos(Math.min(1, u[1])) * 180 / Math.PI).toFixed(1) + '°', was = deg(u);
+  for (let it = 0; it < 3; it++) { const k0 = [-u[2], 0, u[0]], kl = Math.hypot(...k0); if (kl < 1e-4) break;
+    const K = k0.map(v => v / kl), c = u[1], s = kl, C = 1 - c;
+    const M = [c + K[0] * K[0] * C, K[1] * K[0] * C + K[2] * s, K[2] * K[0] * C - K[1] * s, 0, K[0] * K[1] * C - K[2] * s, c + K[1] * K[1] * C, K[2] * K[1] * C + K[0] * s, 0,
+      K[0] * K[2] * C + K[1] * s, K[1] * K[2] * C - K[0] * s, c + K[2] * K[2] * C, 0, 0, 0, 0, 1];
+    const u0 = u; for (const m of root.listMeshes()) transformMesh(m, M); u = meas(); if (process.env.DBG) console.log('flat pass', u0.map(v => v.toFixed(3)), '→', u.map(v => v.toFixed(3)), 'M·u0', [0, 1, 2].map(r => (M[r] * u0[0] + M[4 + r] * u0[1] + M[8 + r] * u0[2]).toFixed(3))); }
+  console.log('flat: underside', was, '→', deg(u)); }
+if (process.env.PROP === '1') { level(); if (process.env.FLAT) flatten(); if (process.env.FLOOR === '1') dropFloor(); const b0 = getBounds(root.listScenes()[0]), c = [-(b0.min[0] + b0.max[0]) / 2, -b0.min[1], -(b0.min[2] + b0.max[2]) / 2];
   for (const m of root.listMeshes()) transformMesh(m, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, c[0], c[1], c[2], 1]); } // PROP=1: a prop standing on the floor — its base at y = 0, centred on x / z
 await doc.transform(dedup(), prune(), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEX, TEX], quality: 88 }), quantize());
 await io.write(out, doc);
@@ -81,11 +104,13 @@ function level() {
   const T = []; for (const m of root.listMeshes()) for (const p of m.listPrimitives()) { const a = p.getAttribute('POSITION'), I = p.getIndices(), V = [];
     for (let i = 0; i < a.getCount(); i++) V.push(a.getElement(i, [])); for (let i = 0; i < I.getCount(); i += 3) T.push([V[I.getScalar(i)], V[I.getScalar(i + 1)], V[I.getScalar(i + 2)]]); }
   const P = T.flat(), H = Math.max(...P.map(v => v[1])) - Math.min(...P.map(v => v[1]));
-  // the base: the downward faces within 3% of its height of the bottom, by area, a few times over as it comes level
+  // the base: the downward faces within 3% of its height of the bottom, by area, a few times over as it comes level (BAND=0.08 BTHR=0.5:
+  // a wider band and faces less straight down — a headstone whose base the 3% missed stood 17° over; Nov 28)
+  const BAND = +(process.env.BAND || 0.03), BTHR = +(process.env.BTHR || 0.75);
   let up = [0, 1, 0];
-  for (let it = 0; it < 5; it++) { const mn = Math.min(...P.map(v => dot(v, up))); let acc = [0, 0, 0];
+  for (let it = 0; it < 8; it++) { const mn = Math.min(...P.map(v => dot(v, up))); let acc = [0, 0, 0];
     for (const t of T) { const c = cross(sub(t[1], t[0]), sub(t[2], t[0])), A = Math.hypot(...c); if (!A) continue;
-      if ((dot(t[0], up) + dot(t[1], up) + dot(t[2], up)) / 3 < mn + 0.03 * H && dot(c, up) / A < -0.75) acc = acc.map((v, k) => v - c[k]); }
+      if ((dot(t[0], up) + dot(t[1], up) + dot(t[2], up)) / 3 < mn + BAND * H && dot(c, up) / A < -BTHR) acc = acc.map((v, k) => v - c[k]); }
     if (!Math.hypot(...acc)) break; const nu = unit(acc);
     // MAXLEAN=deg: the generator's lean is 14-31°; a base found further over than this is some other face (a shrine's steps) — keep the last
     if (process.env.MAXLEAN && Math.acos(Math.min(1, nu[1])) * 180 / Math.PI > +process.env.MAXLEAN) break; up = nu; }
