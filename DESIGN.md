@@ -663,6 +663,9 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   Pixal3D this way suits the soft and worn things (trees, statues, weathered stones).
   Then the person's Meshy gothic headstone came (Smart Topology, 1,584 triangles, closed, its base flat — level as it came): crisper
   than both Pixal3D ones, carved on both faces — it is the one in the game now (8k → 1.6k). A shade lighter than the others.
+  And the old headstone from Meshy too (1,203 triangles, level as it came; two flat loops are the backs of its recessed panels,
+  inside the stone, left open). The camp frame now ~162k triangles (was ~250k this morning): the heaviest left are the fence
+  (29k), the dead trees (5.1k each), the arched headstones (4k each, drawn most), the shrine (10.6k) and the angel (7.6k).
 - The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless
