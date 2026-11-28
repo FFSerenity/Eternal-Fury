@@ -332,7 +332,11 @@ export class Floor {
       const pset = new Set(cellsIn), under = (x, z) => { let d = 9; const X = Math.floor(x), Z = Math.floor(z); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (pset.has((Z + j) * W + X + i)) d = Math.min(d, Math.hypot(Math.max(X + i - x, 0, x - X - i - 1), Math.max(Z + j - z, 0, z - Z - j - 1))); return 1 - smooth(0.02, 0.2, d); };
       this.group.add(PAINT_BIG ? bigGround(7, 7, 33, 33, qs.get('bigimg') ? `assets/ground/${qs.get('bigimg').replace(/[^\w-]/g, '')}.jpg` : undefined, qs.has('det') ? +qs.get('det') : undefined, BIG_STONES ? under : null) : this.campGround(cellsIn, graves, W)); this.group.add(groundFog([8, 8, 32, 32], 20, 20));
       const pc = [...cellsIn].map(k => [k % W, Math.floor(k / W)]); this.pathCells = pc; // (kept for tools: tools/ground/blocksheet.py)
-      const st = PAINT_FLAT || (PAINT_BIG && !BIG_STONES) ? null : how === 'slab' ? stonePath(pc, W) : how === 'flat' ? tilePath(pc, W) : how === 'seg' ? tilePath3d(pc, W) : cutPath(pc, W); if (st) this.group.add(st); } // (&path=flat: the blocks as flat pictures; &path=seg: the blocks' own stones)
+      // (&path=tiles with &gen=1: GPT's six painted path tiles raised by Meshy's Relief — tools/ground/relief_tiles.py, relief-tiles.mjs —
+      // one to a path cell, turned a quarter turn at random, a hair off square and off level, as if laid by hand)
+      if (how === 'tiles' && A.props.gs_tile1) for (const [x, z] of pc) { const k = 1 + Math.floor(R() * 6), r = Math.floor(R() * 4) * Math.PI / 2 + (R() - 0.5) * 0.04;
+        B.add('gs_tile' + k, x + 0.5 + (R() - 0.5) * 0.03, (R() - 0.5) * 0.008, z + 0.5 + (R() - 0.5) * 0.03, r, 1); }
+      const st = PAINT_FLAT || (PAINT_BIG && !BIG_STONES) || how === 'tiles' ? null : how === 'slab' ? stonePath(pc, W) : how === 'flat' ? tilePath(pc, W) : how === 'seg' ? tilePath3d(pc, W) : cutPath(pc, W); if (st) this.group.add(st); } // (&path=flat: the blocks as flat pictures; &path=seg: the blocks' own stones)
     B.add('coffin', 17.4, 0, 11.8, Math.PI / 2, 0.5); this.block(17, 11); this.block(17, 12); this.coffin = { x: 17.4, z: 11.8 }; // hides the easter-egg gatling (see openCoffin)
     B.add('post_skull', 11.2, 0, 17.6, 0, 0.5); this.block(11, 17); B.add('skull_candle', 17.4, 0, 14.5, 0, 0.5); this.block(17, 14);
     // trees inside the clearing

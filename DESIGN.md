@@ -622,6 +622,13 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   low by the front pillar. They are Meshy's own: its viewer shows that side (model -z) open and the other (+z) whole. So the model
   is mirrored across z (tools/mirror.mjs: positions and normals flipped, triangles wound back) — it is symmetric about its door —
   and the whole side faces the camera; the open one faces the fence, never seen.
+- Path tiles, another try (`&path=tiles`, with `&gen=1`): GPT painted six square path tiles from above on one sheet
+  (tools/ground/ref/designs/stone_tiles6.png). Meshy makes one object a generation (the weapon sheet gave only the bow), but its
+  Relief mode (Low Relief, 20 credits) raises the whole picture at once, and its download carries the depth map it raised (16-bit,
+  the sheet scaled ×1.64). tools/ground/relief_tiles.py cuts each tile's height field from it (the sheet→depth map fitted from the
+  tiles' corners; joints at the ground, stone tops 6 cm up, the rim dropping under it) and its colour from the painting itself (the
+  white round it filled from the nearest paint, darker); tools/relief-tiles.mjs simplifies each with meshoptimizer (8 mm: ~1k
+  triangles a tile; 2 mm keeps ~6k) and writes it as a GLB. One to a path cell, a quarter turn at random, a hair off square.
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.
