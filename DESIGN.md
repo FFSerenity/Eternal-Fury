@@ -589,6 +589,12 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   tools/tilt.mjs reports a .glb's base tilt. And the patch under a headstone: its soil goes under the stone, its moss ring follows
   the stone — so that patch is laid turned with the stone and sized from its footprint (2.7× its width), not square to the screen
   as the others are. (Fixed with it: a comment had swallowed the graves' collision the night before.)
+- The fence from Meshy (the person ran it: the web app's Smart Topology tab — its low-poly mode, a face count to aim at; GPT first
+  took one pillar off the design so bays join pillar to rail end): 1714 triangles a bay, against 4.4k from Pixal3D. It came with
+  one hole — the wall's underside open along its length, seen from behind and below; tools/fillholes.mjs closes a model's holes
+  (edges used by one face only, found by place, chained into loops, fanned shut). Laid pillar first along each side, scaled so
+  each bay's iron ends in the next one's pillar; a bay before a gap or corner turned round so its pillar stands at the gap. The
+  camp frame: ~337k → ~270k triangles.
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.
