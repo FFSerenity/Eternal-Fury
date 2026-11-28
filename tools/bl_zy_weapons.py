@@ -60,9 +60,14 @@ bow, bmaps = load(BOW, 'bow')
 P = np.array([v.co[:] for v in bow.data.vertices]); zc = (P[:, 2].max() + P[:, 2].min()) / 2
 # the string: its stubs stand furthest out on +x, beside the grip's height band
 S = P[(P[:, 0] > P[:, 0].max() - 0.03) & (np.abs(P[:, 2] - zc) < 0.6)]
-sx, sy = float(np.median(S[:, 0])), float(np.median(S[:, 1]))
-# the nocks: where the limbs come back out to the string's line, high and low
-ends = P[np.abs(P[:, 0] - sx) < 0.012]; ztop, zbot = float(ends[:, 2].max()), float(ends[:, 2].min())
+if len(S):
+    sx, sy = float(np.median(S[:, 0])), float(np.median(S[:, 1]))
+    # the nocks: where the limbs come back out to the string's line, high and low
+    ends = P[np.abs(P[:, 0] - sx) < 0.012]; ztop, zbot = float(ends[:, 2].max()), float(ends[:, 2].min())
+else:  # (no stubs: the bow the person brought down to 1.2k in Meshy, Nov 28, came without any — the string from tip to tip, where the
+    # recurved limbs reach furthest out on +x)
+    T = P[P[:, 0] > P[:, 0].max() - 0.03]; sx, sy = float(np.median(T[:, 0])), float(np.median(T[:, 1]))
+    ends = P[np.abs(P[:, 0] - sx) < 0.03]; ztop, zbot = float(ends[:, 2].max()), float(ends[:, 2].min())
 # it ends where the limb tips are; pull them in to the last few cm the limbs reach toward the string
 print('bow string x', round(sx, 3), 'from', round(zbot, 3), 'to', round(ztop, 3))
 bm = bmesh.new(); bm.from_mesh(bow.data); uvl = bm.loops.layers.uv.active

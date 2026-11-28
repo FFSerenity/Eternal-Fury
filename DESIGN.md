@@ -681,6 +681,9 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   the frame at z 0.60, three steps to z 0.89 — 3.5× in the camp (6.6 × 3.9 × 4.9 m, doorway 0.78 × 2.0 m, steps 0.525 high from
   z 15.15). The crypt now carries its doorway (door: frame z, width, height, sill, arch share) and the portal fills it. Walked
   up and through. Camp frame ~151k triangles.
+- Zhao Yun's bow and quiver remeshed again in Meshy by the person (with their textures): bow 4.1k → 1.25k, quiver 5.1k → 1.55k
+  triangles; hero_zyweap.glb 13.4k → 6.9k, 0.98 → 0.75 MB. The bow came with no string stubs left (bl_zy_weapons.py found its
+  string by them): with none, the string runs tip to tip where the recurved limbs reach furthest out.
 - The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless
