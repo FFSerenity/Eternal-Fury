@@ -5,12 +5,17 @@
 // the repeats from showing. Lit by the same light as the toon world (the summoner's light, the torches, the ambient), but smooth.
 import * as THREE from 'three';
 import { SH, TORCH_N, AURA_T } from './gfx.js';
-// the painted ground trial (hand-painted direction): ?paint=1 lays the camp's clearing as one painted ground instead of KayKit tiles
-export const PAINT = typeof location !== 'undefined' && new URLSearchParams(location.search).has('paint');
+// (Nov 28, the person: the painted camp is the game now, on the main address — paint, big, gen and skirts are on unless =0 turns
+// one off: ?paint=0 the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0 no patches, ?big=0 the splat-map ground)
+export const onByDefault = k => { if (typeof location === 'undefined') return false; const v = new URLSearchParams(location.search).get(k); return v === null || v !== '0'; };
+// the painted ground (hand-painted direction): the camp's clearing as one painted ground instead of KayKit tiles
+export const PAINT = onByDefault('paint');
+// the generated props (GPT designs → Pixal3D / Meshy, assets/gen_scene.glb) in the painted camp
+export const GEN = PAINT && onByDefault('gen');
 // ?paint=1&flat=1: the paths painted flat in the ground texture (the first trial) instead of raised stones (stonepath.js)
 export const PAINT_FLAT = PAINT && new URLSearchParams(location.search).has('flat');
-// ?paint=1&big=1: the clearing's ground as one big painting (bigGround) instead of tiling textures blended by a splat map
-export const PAINT_BIG = PAINT && new URLSearchParams(location.search).has('big');
+// the clearing's ground as one big painting (bigGround) instead of tiling textures blended by a splat map (?big=0)
+export const PAINT_BIG = PAINT && onByDefault('big');
 
 // the ground set: name -> [file, metres one repeat covers]. Hand-painted, seamless, made in ComfyUI (Qwen Image 2.1 turbo with the
 // GT Seamless Roll node; tools/ground/ has the prompts and the clean-up) — see DESIGN.md "Painted ground"

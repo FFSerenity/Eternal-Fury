@@ -663,6 +663,10 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   Pixal3D this way suits the soft and worn things (trees, statues, weathered stones).
   Then the person's Meshy gothic headstone came (Smart Topology, 1,584 triangles, closed, its base flat — level as it came): crisper
   than both Pixal3D ones, carved on both faces — it is the one in the game now (8k → 1.6k). A shade lighter than the others.
+- The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
+  big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
+  the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless
+  paint or gen is 0. The opt-in trials stay opt-in (&path=tiles, &tsink, &stones, &flat, &bigimg, &det).
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.

@@ -5,7 +5,7 @@ import { PropBatch, propGeo, A } from './assets.js';
 import { addBox, placeStand, placeGift, BOX_KIND, propScale } from './loot.js';
 import { portalMesh } from './vfx.js';
 import { genWilds, buildWilds, WILD } from './wilds.js';
-import { paintGround, groundFog, bigGround, groundSkirts, fbm, smooth, PAINT, PAINT_FLAT, PAINT_BIG } from './terrain.js';
+import { paintGround, groundFog, bigGround, groundSkirts, fbm, smooth, PAINT, PAINT_FLAT, PAINT_BIG, GEN, onByDefault } from './terrain.js';
 import { stonePath, tilePath, tilePath3d, cutPath } from './stonepath.js';
 
 export function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -85,7 +85,7 @@ export class Floor {
     // (&gen=1, the painted camp: the generated crypt — GPT design → Meshy, Nov 28; longer than the KayKit one, its door on a narrow end,
     // turned to face +z. It stands on three steps, its doorway 0.56 m up them. lift: [height, foot of the steps, their run]; box: where
     // pointing at it means its door, ui.js [cx, cz, half width, half depth])
-    const gc = PAINT && A.props.gs_crypt && new URLSearchParams(location.search).has('gen');
+    const gc = GEN && A.props.gs_crypt;
     const crypt = gc ? { x: 14.5, z: 12.255, s: 6.5, gen: true, lift: [0.5, 15.15, 0.9], box: [14.5, 12.17, 1.95, 3.0] }
       : { x: 14.5, z: 12.4, s: 0.65, lift: [0.26, 15.08, 0.3], box: [14.5, 12.4, 2.0, 2.65] }; this.crypt = crypt;
     for (let z = 9; z <= 14; z++) for (let x = 12; x <= 16; x++) g[z * W + x] = 2;
@@ -267,7 +267,7 @@ export class Floor {
       while (z !== bz) { put(1, 0); z += Math.sign(bz - z); } while (x !== bx) { put(0, 1); x += Math.sign(bx - x); } put(ax === bx ? 1 : 0, ax === bx ? 0 : 1); };
     path(23, 25, 14, 16); path(23, 20, 26, 8); path(24, 21, 31, 20); path(23, 26, 24, 31); // to the crypt, the north gate, the east and south gates path(14, 16, 13, 16); path(14, 16, 15, 17); path(14, 16, 14, 15);
     // (ground skirts under the props: &skirts=1, the painted camp only — placeholder patches until each prop's own is painted; terrain.js groundSkirts)
-    const SK = [], skirtOn = PAINT_BIG && new URLSearchParams(location.search).has('skirts');
+    const SK = [], skirtOn = PAINT_BIG && onByDefault('skirts');
     // (the patches, assets/ground/skirts.png — GPT, Nov 28: one sheet of eight, cut out by tools/ground/skirts.py. Painted as the game's
     // camera sees the ground (from above at a slant, grass tufts standing up), so each is laid square to the screen — its top away
     // from the camera, a quarter turn of the world — and drawn out in depth by 1.3 against that slant. [cell, width, its depth ÷ width])
@@ -289,11 +289,11 @@ export class Floor {
     // (beside the paths, each lamp hung out over the path's edge — the person, Nov 28: two stood on the path; no longer snapped to a
     // cell's middle. r: the way its arm reaches, 0 toward +z)
     for (const [x, z, r] of [[22.1, 21.5, Math.PI / 2], [17.5, 15.25, 0], [24.85, 15.5, -Math.PI / 2], [22.1, 26.5, Math.PI / 2]]) { this.block(Math.floor(x), Math.floor(z));
-      const gl = PAINT && A.props.gs_lantern && new URLSearchParams(location.search).has('gen'); // (&gen=1: the generated post — its arm along its −x, so a quarter turn more)
+      const gl = GEN && A.props.gs_lantern; // (&gen=1: the generated post — its arm along its −x, so a quarter turn more)
       if (gl) B.add('gs_lantern', x, 0, z, r + Math.PI / 2, 2.3 / Math.max(0.05, propGeo('gs_lantern').box.max.y)); else B.add('post_lantern', x, 0, z, r, 0.5);
       skirt('lantern', x, z); const lx = x + Math.sin(r) * (gl ? 0.7 : 0.6), lz = z + Math.cos(r) * (gl ? 0.7 : 0.6); this.glow(lx, 1.45, lz, 0xffb050, 1.2, 0.9); this.torch(lx, 1.5, lz, 5.2); }
     // the shrine by the spawn point
-    const GEN0 = PAINT && new URLSearchParams(location.search).has('gen') && A.props.gs_shrine; // (&gen=1: the generated shrine, its steps toward the path)
+    const GEN0 = GEN && A.props.gs_shrine; // (&gen=1: the generated shrine, its steps toward the path)
     if (GEN0) { const pg = propGeo('gs_shrine'); B.add('gs_shrine', 26.5, 0, 26.5, Math.PI * 0.25, 1.3 / Math.max(0.05, pg.box.max.y)); } else B.add('shrine_candles', 26.5, 0, 26.5, -Math.PI * 0.75, 0.6); skirt('shrine', 26.5, 26.5); this.block(26, 26); this.glow(26.5, 0.8, 26.5, 0xffc060, 1.6, 0.8); this.torch(26.2, 1.0, 26.2, 5.0);
     B.add('bench', 21.0, 0, 28.3, 0, 0.5); this.block(20, 28); this.block(21, 28);
     // a spear for 赵云 on a relic stand, an epic one at the deepest floor's item level, just up the path from where the summoner starts
@@ -304,7 +304,7 @@ export class Floor {
     const GR = PAINT ? ['grave_A', 'grave_B', 'gravestone', 'gravestone', 'gravestone'] : ['grave_A', 'grave_B', 'gravestone', 'gravestone', 'gravemarker_A', 'gravemarker_B'], GS = PAINT ? 0.65 : 0.5, graves = [];
     // (&gen=1, the painted camp: the generated props in their place — Nov 28 trial, GPT designs → Pixal3D in the person's ComfyUI →
     // tools/slim-gen3d.mjs → assets/gen_scene.glb; each model comes 0.86 high, scaled here to its height)
-    const GEN = PAINT && new URLSearchParams(location.search).has('gen'), GSC = (n, h) => { const pg = propGeo(n); return pg ? h / Math.max(0.05, pg.box.max.y) : 1; };
+    const GSC = (n, h) => { const pg = propGeo(n); return pg ? h / Math.max(0.05, pg.box.max.y) : 1; };
     const GEN_GR = [['gs_headstone_arch', 1.3], ['gs_headstone_gothic', 1.5], ['gs_headstone_old', 1.2], ['gs_celtic_cross', 1.8]]; // (the KayKit world's scale: a little over life, as its own headstones are)
     // (the 14 places the concept picture has them — the person, Nov 28: as many as there, where they are there; rows 3 m apart on a
     // 2 m grid, a gap here and there)
@@ -346,7 +346,7 @@ export class Floor {
     B.add('post_skull', 11.2, 0, 17.6, 0, 0.5); this.block(11, 17); B.add('skull_candle', 17.4, 0, 14.5, 0, 0.5); this.block(17, 14);
     // trees inside the clearing
     for (const [x, z, t] of [[29.5, 10.5, 'tree_dead_large'], [10.5, 30.5, 'tree_dead_medium'], [30.5, 29.5, 'tree_dead_small'], [28.5, 17.5, 'tree_dead_medium'], [19.5, 30.5, 'tree_dead_small']]) {
-      const gt = PAINT && A.props.gs_deadtree && new URLSearchParams(location.search).has('gen'), tr = R() * 6.28; // (&gen=1: the generated tree, a size for each)
+      const gt = GEN && A.props.gs_deadtree, tr = R() * 6.28; // (&gen=1: the generated tree, a size for each)
       if (gt) B.add('gs_deadtree', x, 0, z, tr, ({ tree_dead_large: 3.8, tree_dead_medium: 3.2, tree_dead_small: 2.6 })[t] / Math.max(0.05, propGeo('gs_deadtree').box.max.y)); else B.add(t, x, 0, z, tr, 0.5);
       this.block(Math.floor(x), Math.floor(z)); skirt('tree', x, z); }
     if (SK.length) this.group.add(groundSkirts(SK));
@@ -359,11 +359,11 @@ export class Floor {
     // each run length ÷ n (1.95–2 m). The pillar's middle stands 10.9% of the bay's length in from its end (its cap's tip, measured).
     // (&gen=1: the generated gate — GPT design → Meshy, Nov 28 — at the three gaps, here and in the wilds (wilds.js); its pillars' middles
     // 0.34 out from its centre, so scaled to stand them on the gap's edges 4 m apart)
-    this.genGate = PAINT && A.props.gs_gate && new URLSearchParams(location.search).has('gen') ? 2 / 0.34 : 0;
+    this.genGate = GEN && A.props.gs_gate ? 2 / 0.34 : 0;
     // (the north one moved 1.7 m west of the KayKit arch's place, so the painted path coming up at x 23–24 runs through it, inside its
     // west pillar — the person, Nov 28; its fence gap moves with it)
     const NG = this.genGate ? 24.3 : 26;
-    const gf = PAINT && A.props.gs_fence && new URLSearchParams(location.search).has('gen');
+    const gf = GEN && A.props.gs_fence;
     if (gf) { const w = propGeo('gs_fence').box.max.x - propGeo('gs_fence').box.min.x, PC = 0.109;
       const run = (sx, sz, ex, ez, gate) => { const len = Math.hypot(ex - sx, ez - sz), n = Math.max(1, Math.round(len / 2)), L = len / n, dx = (ex - sx) / len, dz = (ez - sz) / len;
         const sc = L / (w * (1 - PC)), off = (0.5 - PC) * w * sc, r = Math.atan2(-dz, dx);
