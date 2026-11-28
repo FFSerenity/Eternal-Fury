@@ -30,7 +30,10 @@ const $ = s => document.querySelector(s), QS = new URLSearchParams(location.sear
 const canvas = $('#c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0x07060a);
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.5, 80);
+// (&fov=deg, a trial: a narrower lens from further back frames the same ground with less lean in the uprights at the screen's sides
+// — the person, Nov 28: the headstones seemed to lean left; at 40° things at the left of the screen do, the camera looking down)
+const FOV = QS.has('fov') ? +QS.get('fov') : 40, FOVK = Math.tan(20 * Math.PI / 180) / Math.tan(FOV / 2 * Math.PI / 180);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 80 * Math.max(1, FOVK));
 const shadows = new Shadows(scene), parts = new Particles(scene);
 C.scene = scene; C.parts = parts; C.say = (t, big, ms) => message(t, big, ms); initFx(scene, parts);
 
@@ -52,7 +55,7 @@ function perf(ms) { PM.ft += ms; PM.fn++; if (PM.ft > 500) { PM.fps = Math.round
 // ---------- camera: fixed diagonal view that follows the summoner ----------
 const YAW = Math.PI / 4, PITCH = QS.has('pitch') ? +QS.get('pitch') : 0.8, CAM_D = QS.has('cam') ? +QS.get('cam') : 14.5, CAM_Y = QS.has('camy') ? +QS.get('camy') : 0; const camT = new THREE.Vector3(), camB = new THREE.Vector3();
 function placeCamera(snap) {
-  const P = G.player; const D = CAM_D * (VW < VH ? 1.35 : 1); camT.set(P.x, 0, P.z);
+  const P = G.player; const D = CAM_D * (VW < VH ? 1.35 : 1) * FOVK; camT.set(P.x, 0, P.z);
   const target = new THREE.Vector3(P.x + Math.sin(YAW) * Math.cos(PITCH) * D, Math.sin(PITCH) * D + CAM_Y, P.z + Math.cos(YAW) * Math.cos(PITCH) * D);
   if (snap) camB.copy(target); else camB.lerp(target, 0.12); camera.position.copy(camB); camera.lookAt(camB.x - Math.sin(YAW) * Math.cos(PITCH) * D, 0.6 + CAM_Y, camB.z - Math.cos(YAW) * Math.cos(PITCH) * D);
   camera.position.add(shakeOffset()); // camera shake moves the view without turning it

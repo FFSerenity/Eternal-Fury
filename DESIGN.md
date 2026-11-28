@@ -666,6 +666,12 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   And the old headstone from Meshy too (1,203 triangles, level as it came; two flat loops are the backs of its recessed panels,
   inside the stone, left open). The camp frame now ~162k triangles (was ~250k this morning): the heaviest left are the fence
   (29k), the dead trees (5.1k each), the arched headstones (4k each, drawn most), the shrine (10.6k) and the angel (7.6k).
+  Then (the person: Meshy's maps too bright; the headstones lean left overall, one here and there may lean): tools/retone.mjs
+  moves a model's map to another's tone — brightness and colour, mean and spread, in Y/Cb/Cr over the painted pixels — the Meshy
+  headstones to their Pixal3D ones' (Y 88±35 → 64±21, a little less blue). The models stand plumb (their upper halves drift
+  0.3–1.5°); the lean is the lens: at 40° looking down, uprights at the left of the screen lean left and at the right lean right
+  (`&fov=deg` tries a narrower lens from further back, the framing kept). About 3 in 10 headstones now lean 2–4° any way, sunk
+  so the raised edge of the foot stays in the ground (PropBatch items' 9th field: a lean about the world's x and z, after the turn).
 - The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless

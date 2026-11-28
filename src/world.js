@@ -315,7 +315,11 @@ export class Floor {
     for (const [pi, [cx, cz]] of plots.entries()) {
       const name = GR[Math.floor(R() * GR.length)], gx = cx + 0.5 + (R() - 0.5) * 0.2, gz = cz + 0.5 + (R() - 0.5) * 0.2, gr = (R() - 0.5) * 0.25;
       let gp = name, gs = GS; if (GEN) { const [gn, gh] = pi === crossAt ? GEN_GR[3] : GEN_GR[Math.floor(R() * 3)]; gp = gn; gs = GSC(gn, gh) * (0.92 + R() * 0.16); }
-      B.add(gp, gx, 0, gz, gr, gs);
+      const gi = B.add(gp, gx, 0, gz, gr, gs);
+      // (a few lean a little — the person, Nov 28: one here and there may stand askew; 2–4° any way, sunk so the raised edge of its foot
+      // stays in the ground. Leaning is PropBatch's 9th field)
+      if (GEN && R() < 0.3) { const a = (2 + 2 * R()) * Math.PI / 180, d = R() * Math.PI * 2, b = propGeo(gp)?.box;
+        gi[8] = [a * Math.cos(d), a * Math.sin(d)]; if (b) gi[1] = -Math.sin(a) * 0.5 * Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * gs; }
       // (its patch under it, turned with it — the person, Nov 28: the soil of the mound goes under the stone, the moss round it a
       // ring that follows the stone; so not square to the screen as the other patches, and as wide as the stone's foot allows)
       const pb = propGeo(gp)?.box; if (pb) { const fx = (pb.max.x - pb.min.x) * gs, fz = (pb.max.z - pb.min.z) * gs, w = Math.max(1.6, fx * 2.7) * (0.95 + R() * 0.15);
