@@ -351,6 +351,9 @@ export class Floor {
     // (&gen=1: the generated gate — GPT design → Meshy, Nov 28 — at the three gaps, here and in the wilds (wilds.js); its pillars' middles
     // 0.34 out from its centre, so scaled to stand them on the gap's edges 4 m apart)
     this.genGate = PAINT && A.props.gs_gate && new URLSearchParams(location.search).has('gen') ? 2 / 0.34 : 0;
+    // (the north one moved 1.7 m west of the KayKit arch's place, so the painted path coming up at x 23–24 runs through it, inside its
+    // west pillar — the person, Nov 28; its fence gap moves with it)
+    const NG = this.genGate ? 24.3 : 26;
     const gf = PAINT && A.props.gs_fence && new URLSearchParams(location.search).has('gen');
     if (gf) { const w = propGeo('gs_fence').box.max.x - propGeo('gs_fence').box.min.x, PC = 0.109;
       const run = (sx, sz, ex, ez, gate) => { const len = Math.hypot(ex - sx, ez - sz), n = Math.max(1, Math.round(len / 2)), L = len / n, dx = (ex - sx) / len, dz = (ez - sz) / len;
@@ -358,7 +361,7 @@ export class Floor {
         for (let k = 0; k < n; k++) { const px = sx + dx * k * L, pz = sz + dz * k * L; B.add('gs_fence', px + dx * off, 0, pz + dz * off, r, sc); }
         if (gate && A.props.gs_fence_pillar && !this.genGate) B.add('gs_fence_pillar', ex, 0, ez, r + Math.PI, sc); }; // (the generated gate's own pillar stands there)
       const N = 8.05, S = 31.95;
-      run(N, N, 24, N, true); run(28, N, S, N); // north, west to east (the arch gate 24–28)
+      run(N, N, NG - 2, N, true); run(NG + 2, N, S, N); // north, west to east (the arch gate: 24–28, the generated one 22.3–26.3)
       run(S, N, S, 18, true); run(S, 22, S, S); // east, north to south (the gate 18–22)
       run(S, S, 26, S, true); run(22, S, N, S); // south, east to west (the gate 22–26)
       run(N, S, N, N); } // west, south to north
@@ -366,7 +369,7 @@ export class Floor {
       if (!(t >= 24 && t <= 26)) B.add(brk(), t + 1, 0, 8.05, 0, 0.5);
       B.add(brk(), 8.05, 0, t + 1, Math.PI / 2, 0.5); if (t !== 22 && t !== 24) B.add(brk(), t + 1, 0, 31.95, 0, 0.5); if (t !== 18 && t !== 20) B.add(brk(), 31.95, 0, t + 1, Math.PI / 2, 0.5); }
       for (const [x, z] of [[8.05, 8.05], [31.95, 8.05], [8.05, 31.95], [31.95, 31.95]]) B.add('fence_pillar', x, 0, z, 0, 0.5); }
-    if (this.genGate) B.add('gs_gate', 26, 0, 8.05, 0, this.genGate); else B.add('arch_gate', 26, 0, 8.05, 0, 0.6);
+    if (this.genGate) B.add('gs_gate', NG, 0, 8.05, 0, this.genGate); else B.add('arch_gate', 26, 0, 8.05, 0, 0.6);
     // the wilds outside (and the forest all around)
     buildWilds(this, B, grp);
     B.build(grp);

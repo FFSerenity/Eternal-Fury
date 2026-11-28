@@ -611,6 +611,13 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   pointing at it picks (ui.js), and the portal (vfx.js portalMesh's arch: the top 30% cut to a pointed arch) sits at the back of
   the doorway's recess, behind its frame; the stairs point is at the top of the steps (14.5, 14.25). Walked through: up the
   steps and down into the crypt. The generated props that stand tall get the cut-away round the summoner, as the KayKit ones do.
+  Then (the person): the north gate 1.7 m west (centre 24.3, its fence gap with it), so the painted path coming up at x 23–24 runs
+  through it inside its west pillar, not under it. The crypt's one hole seen from the camera — the gap beside the porch's gable,
+  open to the dark inside — closed (fillholes ONLY=8 FLAT=1: listed with LIST=1, filled with vertices of its own, each fan
+  triangle one colour from its border, so nothing smears); the other dark slits are gaps between separate pieces, not holes.
+  Triangles of the generated props in the camp (counted from the batches): fence 72k (42 bays), Celtic crosses 32k (8 × 4k), dead
+  trees 26k, lanterns 17k (4 × 4.2k), gothic/old headstones 8k each, gates 13k (3), shrine 11k, angel 7.6k, crypt 5.8k — so the
+  gate and crypt are not where to cut; the fence, crosses, lanterns and trees are.
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.
