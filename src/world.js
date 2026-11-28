@@ -86,12 +86,16 @@ export class Floor {
     // turned to face +z. It stands on three steps, its doorway 0.56 m up them. lift: [height, foot of the steps, their run]; box: where
     // pointing at it means its door, ui.js [cx, cz, half width, half depth])
     const gc = GEN && A.props.gs_crypt;
-    const crypt = gc ? { x: 14.5, z: 12.255, s: 6.5, gen: true, lift: [0.5, 15.15, 0.9], box: [14.5, 12.17, 1.95, 3.0] }
+    // (the second Meshy crypt, the person's: High Detail, 1.4M faces remeshed to 8k — whole all round, a real room inside; its door on
+    // its own +z, so no turn. Measured on the model by casting rays: a doorway 0.225 wide, its sill 0.15 up, a pointed arch to 0.72,
+    // the frame at z 0.60; three steps (0.15, 0.105, 0.055 up) to z 0.89. 3.5× here: 6.6 m long, 3.9 wide, 4.9 high, the doorway
+    // 0.78 × 2.0 m, the steps' foot at z 15.15. door: [frame z (model), width, height, sill, arch share])
+    const crypt = gc ? { x: 14.5, z: 12.035, s: 3.5, r: 0, gen: true, lift: [0.525, 15.15, 0.75], box: [14.5, 12.0, 1.96, 3.3], door: [0.6, 0.78, 2.0, 0.525, 0.3] }
       : { x: 14.5, z: 12.4, s: 0.65, lift: [0.26, 15.08, 0.3], box: [14.5, 12.4, 2.0, 2.65] }; this.crypt = crypt;
     for (let z = 9; z <= 14; z++) for (let x = 12; x <= 16; x++) g[z * W + x] = 2;
     g[14 * W + 14] = 1;
     this.start = { x: 21, y: 22, w: 5, h: 5, cx: 23.5, cy: 24.5 }; this.rooms = [this.start]; this.end = this.start;
-    this.stairs = { x: 14.5, z: gc ? 14.25 : 14.4 }; // the portal in the doorway (the generated crypt's: at the top of its steps)
+    this.stairs = { x: 14.5, z: 14.4 }; // the portal in the doorway (the generated crypt's: at the top of its steps)
     genWilds(this, R);
   }
   // standing height: the crypt's plinth (0.26 high, front edge at z 15) or the generated crypt's steps under the doorway; 0 everywhere else
@@ -275,11 +279,11 @@ export class Floor {
     const skirt = (kind, x, z, k = 1, r, w0, d0) => { if (!skirtOn) return; const [c, w, a] = SKC[kind];
       SK.push(r === undefined ? [x, z, Math.PI / 4, w * k, w * k * a * 1.3, c] : [x, z, r, w0, d0, c]); }; // (r, w0, d0: laid with the prop, at that size)
     const C = this.crypt;
-    if (C.gen) { // (its door on its +x: a quarter turn the other way faces it +z. The doorway, measured on the model: 0.13 wide, the sill
-      // 0.086 up, a pointed arch to 0.38, the dark back of its recess 0.235 out from the centre — 0.84 x 1.9 m here, 1.53 m out)
-      B.add('gs_crypt', C.x, 0, C.z, -Math.PI / 2, C.s); skirt('crypt', C.x, 14.7);
-      this.portal = portalMesh(0.84, 1.9, 0.3); this.portal.position.set(C.x, 0.56, C.z + 0.237 * C.s); this.group.add(this.portal);
-      this.stairsGlow = this.glow(C.x, 0.75, 14.6, 0x6fb6ff, 2.6, 0.5); this.glow(C.x, 1.5, C.z + 0.27 * C.s, 0x5fd0ff, 2.4, 0.45); }
+    if (C.gen) { // (the portal fills its doorway, in the plane of its frame)
+      const [dz, dw, dh, ds, da] = C.door, fz = C.z + dz * C.s;
+      B.add('gs_crypt', C.x, 0, C.z, C.r, C.s); skirt('crypt', C.x, 14.7);
+      this.portal = portalMesh(dw, dh, da); this.portal.position.set(C.x, ds, fz); this.group.add(this.portal);
+      this.stairsGlow = this.glow(C.x, 0.75, 14.6, 0x6fb6ff, 2.6, 0.5); this.glow(C.x, ds + 1, fz - 0.15, 0x5fd0ff, 2.4, 0.45); }
     else { B.add('crypt', C.x, 0, C.z, 0, C.s); skirt('crypt', C.x, C.z + 2.2);
       // the crypt door is a portal: swirling light fills the doorway (door face 1.4 m in front of the centre, 1.04 m wide, top at ~2.05)
       this.portal = portalMesh(1.04, 1.8); this.portal.position.set(C.x, 0.26, C.z + 1.42); this.group.add(this.portal);

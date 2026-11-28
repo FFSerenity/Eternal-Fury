@@ -672,6 +672,15 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   0.3–1.5°); the lean is the lens: at 40° looking down, uprights at the left of the screen lean left and at the right lean right
   (`&fov=deg` tries a narrower lens from further back, the framing kept). About 3 in 10 headstones now lean 2–4° any way, sunk
   so the raised edge of the foot stays in the ground (PropBatch items' 9th field: a lean about the world's x and z, after the turn).
+- The rest from Meshy (the person, Nov 28 evening; what he found: Smart Topology's untextured model is 5 credits and texturing it
+  10 more, so check the bare model for holes first; each item can be regenerated free 4 times, worth it when a model comes holed):
+  the arched skull headstone 961 triangles (two loops are the backs of its recessed panel, left), the skull cross 1,262 (now the
+  "Celtic cross" — once per camp), both toned to their Pixal3D ones' maps. And a new crypt: Smart Topology at 5k and 7k came out
+  with floating layers and dents, so High Detail (25 credits, 1.4M faces) remeshed to 8k and textured — whole all round, a real
+  room inside. Its door is on its own +z (no turn); measured by rays: a doorway 0.225 wide, sill 0.15, a pointed arch to 0.72,
+  the frame at z 0.60, three steps to z 0.89 — 3.5× in the camp (6.6 × 3.9 × 4.9 m, doorway 0.78 × 2.0 m, steps 0.525 high from
+  z 15.15). The crypt now carries its doorway (door: frame z, width, height, sill, arch share) and the portal fills it. Walked
+  up and through. Camp frame ~151k triangles.
 - The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless
