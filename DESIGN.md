@@ -618,6 +618,10 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   Triangles of the generated props in the camp (counted from the batches): fence 72k (42 bays), Celtic crosses 32k (8 × 4k), dead
   trees 26k, lanterns 17k (4 × 4.2k), gothic/old headstones 8k each, gates 13k (3), shrine 11k, angel 7.6k, crypt 5.8k — so the
   gate and crypt are not where to cut; the fence, crosses, lanterns and trees are.
+  Then (the person circled them): two big holes in the crypt's side the camera sees — open under the eaves above the windows and
+  low by the front pillar. They are Meshy's own: its viewer shows that side (model -z) open and the other (+z) whole. So the model
+  is mirrored across z (tools/mirror.mjs: positions and normals flipped, triangles wound back) — it is symmetric about its door —
+  and the whole side faces the camera; the open one faces the fence, never seen.
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.
