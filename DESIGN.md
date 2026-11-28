@@ -595,6 +595,11 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   (edges used by one face only, found by place, chained into loops, fanned shut). Laid pillar first along each side, scaled so
   each bay's iron ends in the next one's pillar; a bay before a gap or corner turned round so its pillar stands at the gap. The
   camp frame: ~337k → ~270k triangles.
+  Then (the person circled them): every bay stood 2.3° askew — slim-gen3d's squaring-up had turned a model that came square (now
+  LEVEL=0 leaves it); and turned-round bays met rail end to rail end, two pillars stacked at the corners. Now laid clockwise round
+  the camp, all one way: each corner has the one pillar of the run starting there, each run fitted with n bays of its length ÷ n,
+  and a run ending at a gate gets a pillar on its own — gs_fence_pillar, cut out of the bay (tools/cutpart.mjs, faces by their
+  middles along x, then fillholes; 578 triangles), its open side, where the wall had joined, turned toward the wall coming in.
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.

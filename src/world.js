@@ -331,15 +331,22 @@ export class Floor {
     if (SK.length) this.group.add(groundSkirts(SK));
     // fence around the clearing, with an arch gate on the far side (it only looks out on the woods) and the two gates out into the wilds (east and south)
     // (&gen=1: the fence from Meshy's Smart Topology, 1.7k triangles a bay — one stone pillar at one end, the iron and the low wall
-    // running on; the person had GPT take the other pillar off so bays join pillar to rail end. Its pillar stands 11% of its length in
-    // from its end (measured), so it is scaled to run 2 m from the pillar's middle to its far end: laid pillar first along each side,
-    // each bay's iron ends in the next one's pillar. A bay before a gap or a corner is turned round, its pillar at the gap)
+    // running on; the person had GPT take the other pillar off so bays join pillar to rail end. Laid clockwise round the camp, every
+    // bay facing the same way, pillar first: each corner then has the one pillar of the run that starts there, and each bay's iron
+    // ends in the next one's pillar. A run that ends at a gate gets a pillar on its own there (gs_fence_pillar: cut out of the bay by
+    // tools/cutpart.mjs, its open side turned toward the wall coming in, which hides it). Bays are fitted to their run: n of them,
+    // each run length ÷ n (1.95–2 m). The pillar's middle stands 10.9% of the bay's length in from its end (its cap's tip, measured).
     const gf = PAINT && A.props.gs_fence && new URLSearchParams(location.search).has('gen');
-    if (gf) { const bx = propGeo('gs_fence').box, w = bx.max.x - bx.min.x, sc = 2.0 / (w * 0.8895), off = (0.5 - 0.1105) * w * sc;
-      const bay = (px, pz, dx, dz) => FBay(px + dx * off, pz + dz * off, Math.atan2(-dz, dx)); const FBay = (x, z, r) => B.add('gs_fence', x, 0, z, r, sc);
-      const side = (fix, along, gaps, xz) => { for (let t = 8; t < 32; t += 2) { if (gaps.includes(t)) continue; const last = t + 2 >= 32 || gaps.includes(t + 2);
-        const [p0, d] = last ? [t + 2, -1] : [t, 1]; if (xz) bay(p0, fix, d, 0); else bay(fix, p0, 0, d); } };
-      side(8.05, 'x', [24, 26], true); side(31.95, 'x', [22, 24], true); side(8.05, 'z', [], false); side(31.95, 'z', [18, 20], false); }
+    if (gf) { const w = propGeo('gs_fence').box.max.x - propGeo('gs_fence').box.min.x, PC = 0.109;
+      const run = (sx, sz, ex, ez, gate) => { const len = Math.hypot(ex - sx, ez - sz), n = Math.max(1, Math.round(len / 2)), L = len / n, dx = (ex - sx) / len, dz = (ez - sz) / len;
+        const sc = L / (w * (1 - PC)), off = (0.5 - PC) * w * sc, r = Math.atan2(-dz, dx);
+        for (let k = 0; k < n; k++) { const px = sx + dx * k * L, pz = sz + dz * k * L; B.add('gs_fence', px + dx * off, 0, pz + dz * off, r, sc); }
+        if (gate && A.props.gs_fence_pillar) B.add('gs_fence_pillar', ex, 0, ez, r + Math.PI, sc); };
+      const N = 8.05, S = 31.95;
+      run(N, N, 24, N, true); run(28, N, S, N); // north, west to east (the arch gate 24–28)
+      run(S, N, S, 18, true); run(S, 22, S, S); // east, north to south (the gate 18–22)
+      run(S, S, 26, S, true); run(22, S, N, S); // south, east to west (the gate 22–26)
+      run(N, S, N, N); } // west, south to north
     else { for (let t = 8; t < 32; t += 2) { const brk = () => R() < 0.2 ? 'fence_broken' : 'fence';
       if (!(t >= 24 && t <= 26)) B.add(brk(), t + 1, 0, 8.05, 0, 0.5);
       B.add(brk(), 8.05, 0, t + 1, Math.PI / 2, 0.5); if (t !== 22 && t !== 24) B.add(brk(), t + 1, 0, 31.95, 0, 0.5); if (t !== 18 && t !== 20) B.add(brk(), 31.95, 0, t + 1, Math.PI / 2, 0.5); }

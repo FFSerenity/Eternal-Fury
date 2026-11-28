@@ -49,7 +49,8 @@ function flatten() {
       K[0] * K[2] * C + K[1] * s, K[1] * K[2] * C - K[0] * s, c + K[2] * K[2] * C, 0, 0, 0, 0, 1];
     const u0 = u; for (const m of root.listMeshes()) transformMesh(m, M); u = meas(); if (process.env.DBG) console.log('flat pass', u0.map(v => v.toFixed(3)), '→', u.map(v => v.toFixed(3)), 'M·u0', [0, 1, 2].map(r => (M[r] * u0[0] + M[4 + r] * u0[1] + M[8 + r] * u0[2]).toFixed(3))); }
   console.log('flat: underside', was, '→', deg(u)); }
-if (process.env.PROP === '1') { level(); if (process.env.FLAT) flatten(); if (process.env.FLOOR === '1') dropFloor(); const b0 = getBounds(root.listScenes()[0]), c = [-(b0.min[0] + b0.max[0]) / 2, -b0.min[1], -(b0.min[2] + b0.max[2]) / 2];
+// LEVEL=0: a model that comes square already (Meshy's) is left as it is — squaring it up had turned the fence 2.3°
+if (process.env.PROP === '1') { if (process.env.LEVEL !== '0') level(); if (process.env.FLAT) flatten(); if (process.env.FLOOR === '1') dropFloor(); const b0 = getBounds(root.listScenes()[0]), c = [-(b0.min[0] + b0.max[0]) / 2, -b0.min[1], -(b0.min[2] + b0.max[2]) / 2];
   for (const m of root.listMeshes()) transformMesh(m, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, c[0], c[1], c[2], 1]); } // PROP=1: a prop standing on the floor — its base at y = 0, centred on x / z
 await doc.transform(dedup(), prune(), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEX, TEX], quality: 88 }), quantize());
 await io.write(out, doc);
