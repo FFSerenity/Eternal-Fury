@@ -258,7 +258,7 @@ export class Floor {
     const CUT = { cut: true }, B = new PropBatch({ crypt: CUT, fence: CUT, fence_broken: CUT, fence_pillar: CUT, arch_gate: CUT, arch_gate_open: CUT, post_lantern: CUT, post_skull: CUT,
       tree_dead_large: CUT, tree_dead_medium: CUT, tree_dead_small: CUT, tree_pine_orange_large: CUT, tree_pine_orange_medium: CUT, tree_pine_yellow_medium: CUT,
       tree_pine_yellow_large: CUT, tree_pine_orange_small: CUT, tree_pine_yellow_small: CUT, tree_dead_large_decorated: CUT, wall_half: CUT, pillar: CUT, column: CUT, shrine: CUT, rubble_half: CUT,
-      gs_crypt: CUT, gs_gate: CUT, gs_fence: CUT, gs_fence_pillar: CUT, gs_lantern: CUT, gs_deadtree: CUT, gs_angel: CUT }); // (the generated ones too, &gen=1)
+      gs_crypt: CUT, gs_gate: CUT, gs_fence: CUT, gs_fence_pillar: CUT, gs_lantern: CUT, gs_deadtree: CUT, gs_deadtree2: CUT, gs_deadtree3: CUT, gs_angel: CUT }); // (the generated ones too, &gen=1)
     const inC = (x, z) => x >= 8 && x < 32 && z >= 8 && z < 32;
     // ground
     for (let z = 7; z < 33; z += 2) for (let x = 7; x < 33; x += 2) { const n = R() < 0.3 ? 'floor_dirt_large_rocky' : 'floor_dirt_large', r = Math.floor(R() * 4) * Math.PI / 2; // (drawn either way: the rest of the camp and the wilds come out the same)
@@ -353,10 +353,14 @@ export class Floor {
     B.add('coffin', 17.4, 0, 11.8, Math.PI / 2, 0.5); this.block(17, 11); this.block(17, 12); this.coffin = { x: 17.4, z: 11.8 }; // hides the easter-egg gatling (see openCoffin)
     B.add('post_skull', 11.2, 0, 17.6, 0, 0.5); this.block(11, 17); B.add('skull_candle', 17.4, 0, 14.5, 0, 0.5); this.block(17, 14);
     // trees inside the clearing
-    for (const [x, z, t] of [[29.5, 10.5, 'tree_dead_large'], [10.5, 30.5, 'tree_dead_medium'], [30.5, 29.5, 'tree_dead_small'], [28.5, 17.5, 'tree_dead_medium'], [19.5, 30.5, 'tree_dead_small']]) {
-      const gt = GEN && A.props.gs_deadtree, tr = R() * 6.28; // (&gen=1: the generated tree, a size for each)
-      if (gt) B.add('gs_deadtree', x, 0, z, tr, ({ tree_dead_large: 3.8, tree_dead_medium: 3.2, tree_dead_small: 2.6 })[t] / Math.max(0.05, propGeo('gs_deadtree').box.max.y)); else B.add(t, x, 0, z, tr, 0.5);
-      this.block(Math.floor(x), Math.floor(z)); skirt('tree', x, z); }
+    // (the generated trees, a model and a height for each place — Nov 28: the Pixal3D tree once, the person's two Meshy ones, the
+    // big gnarled one and the small one with an eye in its trunk, for the rest. The Meshy ones stand on their own mossy ground, its
+    // colour toned to the camp's: no painted patch under them)
+    const GT = [['gs_deadtree2', 3.8], ['gs_deadtree', 3.2], ['gs_deadtree3', 2.7], ['gs_deadtree2', 3.3], ['gs_deadtree3', 2.5]];
+    for (const [i, [x, z, t]] of [[29.5, 10.5, 'tree_dead_large'], [10.5, 30.5, 'tree_dead_medium'], [30.5, 29.5, 'tree_dead_small'], [28.5, 17.5, 'tree_dead_medium'], [19.5, 30.5, 'tree_dead_small']].entries()) {
+      const tr = R() * 6.28; let [gn, gh] = GT[i]; if (GEN && !A.props[gn]) gn = 'gs_deadtree';
+      if (GEN && A.props[gn]) B.add(gn, x, 0, z, tr, gh / Math.max(0.05, propGeo(gn).box.max.y)); else B.add(t, x, 0, z, tr, 0.5);
+      this.block(Math.floor(x), Math.floor(z)); if (!GEN || gn === 'gs_deadtree') skirt('tree', x, z); }
     if (SK.length) this.group.add(groundSkirts(SK));
     // fence around the clearing, with an arch gate on the far side (it only looks out on the woods) and the two gates out into the wilds (east and south)
     // (&gen=1: the fence from Meshy's Smart Topology, 1.7k triangles a bay — one stone pillar at one end, the iron and the low wall

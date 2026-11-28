@@ -689,6 +689,13 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   horizon) and lists every triangle that lands on a pixel; tools/hidden-faces.mjs drops the rest (run by a small playwright
   script, /tmp/hidden.py). The shrine had 15% never seen (small faces deep in its crevices, 10% of its area): 10,654 → 9,082, its
   turntable pixel for pixel the same. The angel, the dead tree, the sarcophagus and the fence bay had next to none (0.1–3%).
+- Two more dead trees (GPT drew both on one sheet, cut apart: tools/ground/ref/designs/gt_obj_deadtree2_big.png, _3_small.png;
+  the person made them in Meshy): gs_deadtree2, the big gnarled one (2,754 triangles), and gs_deadtree3, the small one with an eye
+  in its trunk (2,904). Each stands on its own mossy ground with rocks and grass — the person: a joining piece that is part of the
+  model, in 3D, beats a painted patch, so long as its colour fits the painted ground — so no patch is laid under them; their maps
+  toned to the Pixal3D tree's (retone.mjs). The big one's underside is open (you'd see the backs of its ground from below, never
+  from the game's camera); hidden faces checked from above the horizon only (hiddenview low=0 — from below the open one's inside
+  would count as seen): none. The five places: big 3.8 and 3.3 m, small 2.7 and 2.5, the Pixal3D tree once at 3.2 (25.6k → 16.4k).
 - The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless
