@@ -703,6 +703,14 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   and centred. Kept: the ribcage (2,076 → 1,200), two long bones (390, 380), two chips (~170); their map, darker and browner than
   the cream bones drawn, toned toward the picture's own bone pixels (retone.mjs now takes a picture as the reference, K=0.55).
   assets.js genBone picks one (ribcage 1.6×, the rest 1.8×) wherever the camp and the wilds scattered KayKit's bones.
+- Meshy parts after texturing (the person: Meshy's viewer colours an untextured Smart Topology model's parts, but a textured one has no
+  split button): Smart Topology builds its models from separate, unconnected pieces, and they stay separate in the textured GLB, so
+  tools/split-parts.mjs (by place) cuts them apart with their map. Counted: arched headstone 3 (stone, skull, the horned ornament —
+  the person's three), Celtic/skull cross 5, old 3, gothic 2, lantern post 22 (the flame its own piece), skull candles 17 (the skull
+  with its two fused candles, a loose candle, each flame, leaves, rocks), the reliquary coffin 21 (its box, lid, cross, rings, straps
+  each apart). High Detail remeshed (the new crypt) comes as one piece. So parts can be recombined into new props, the flames given
+  their own glow, and the coffin's lid could open for the egg. (split-parts centres each piece; a KEEP option to leave them in place
+  is the next step when recombining.)
 - The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless
