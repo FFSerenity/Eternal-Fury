@@ -732,6 +732,30 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless
   paint or gen is 0. The opt-in trials stay opt-in (&path=tiles, &tsink, &stones, &flat, &bigimg, &det).
+- The joins painted into the ground (Nov 28, the person: no separate patches under things — let Comfy paint the joins; and a
+  higher resolution). What came out of trying:
+  - tools/ground/footprints.py reads every placed thing out of the game, with its model's real foot: its triangles cut a little
+    above its lowest point and laid flat (a lantern's post, not its arm; a gate's two pillars). layoutmap2.py / colourmap.py draw
+    the layout with them: path, earth, moss, near-black footings, a ring of bright yellow-green round each foot (what grows
+    there), tan roots round the Pixal3D tree (the person's Meshy trees stand on their own modelled roots: only moss under them).
+  - Qwen as an editor (workflow.edit_refs) ignored the layout while GPT's whole-camp picture was among its references — that
+    picture has our very paths, and it copied it (same seed, different maps: the same painting). Without it the layout is followed
+    to the pixel. Loud colours (magenta, red) came back as paint; colours a ground could have, far apart, work.
+  - The person's GPT close-ups of joins, seen from above (tools/ground/ref/joins: a headstone's stone base, a fence's foot with
+    the iron painted out, tree roots with the tree painted out — only the join left to look at), each named in the prompt for
+    its colour (camp_prompt13.txt): the footings then come out as worn stone bases, the moss and pebbles round them.
+  - Graves were tried (dark beds, then low mounds from the person's reference): too much, or loaves of bread. Left out — the
+    person's effect picture (Moonlit Graveyard) has none, only a few tufts and pebbles at each foot.
+  - The camp painting the person likes stays: classgrade.py brings the new painting to its colours kind by kind (path, earth,
+    moss, in Lab), hybrid.py takes from it only each foot and 0.1 m round it (feathered 0.08 m; the rings a little less
+    saturated and darker), the old ground everywhere else. Text-only img2img (no references) and the editor run over a pasted
+    collage both failed: the first went bright green and realistic, the second copied the collage as it was.
+  - 4096: no upscale model, so tiles_refine.py doubles it (Lanczos), cuts 3×3 tiles of 1536 overlapping by 256, Qwen repaints
+    each lightly from sigma 0.45 (camp_prompt_refine.txt, workflow.img2img_tiles — ~6 s a tile), sewn back with feathered seams
+    (none to see), and its broad colour put back to the 2048's (detail from the refine, tone from the original). 3.4 MB.
+  - assets/ground/camp_big.jpg is that (camp_big_A.jpg the one before). The skirts are off (`&skirts=1` brings them back), and
+    the camp is laid out the same every visit when generated (world.js CAMP_SEED; ?gen=0 still draws it fresh): the painting
+    has each thing's base where this layout puts it — the headstone types, their small offsets and turns, the trees' turns.
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.

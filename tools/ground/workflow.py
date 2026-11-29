@@ -130,3 +130,43 @@ def edit_refs(jobs, path, images, prompt, resolution=0):
         sv=W_.node("SaveImage",[("images","IMAGE")],[],["props/ground/"+name],(x+1450,y),(400,400))
         W_.link(dec,0,sv,0)
     W_.dump(path)
+
+def img2img_tiles(jobs, path, sigmas, prompt):
+    # jobs: (image, name, seed) — each its own picture, repainted lightly from `sigmas` (tiles_refine.py's tiles)
+    W_=WF(); cache,clip,vae,smp,sig=base(W_)
+    te=encode(W_,clip,prompt,"",(400,0))
+    s2=W_.node("ManualSigmas",[],[("SIGMAS","SIGMAS")],[sigmas],(400,420))
+    for i,(image,name,seed) in enumerate(jobs):
+        y=i*560; x=900
+        li=W_.node("LoadImage",[],[("IMAGE","IMAGE"),("MASK","MASK")],[image,"image"],(x,y),(300,320))
+        enc=W_.node("VAEEncode",[("pixels","IMAGE"),("vae","VAE")],[("LATENT","LATENT")],None,(x+320,y))
+        W_.link(li,0,enc,0); W_.link(vae,0,enc,1)
+        sa=sample(W_,cache,te,smp,s2,enc,seed,x+300,y)
+        dec=W_.node("VAEDecode",[("samples","LATENT"),("vae","VAE")],[("IMAGE","IMAGE")],None,(x+1500,y))
+        W_.link(sa,0,dec,0); W_.link(vae,0,dec,1)
+        sv=W_.node("SaveImage",[("images","IMAGE")],[],["props/ground/"+name],(x+1750,y),(400,400))
+        W_.link(dec,0,sv,0)
+    W_.dump(path)
+
+def img2img_refs(jobs, path, images, prompt):
+    # jobs: (name, seed, sigmas) — Qwen as an editor shown all `images` (the first is the picture repainted), starting from that
+    # first picture's own latent at the job's first sigma (light: it keeps the layout; collage.py's pasted bits melt in)
+    W_=WF(); cache,clip,vae,smp,sig=base(W_)
+    ins=[("clip","CLIP")]+[(f"images.image_{i+1}","IMAGE") for i in range(len(images))]+[("vae","VAE")]
+    te=W_.node("TextEncodeQwenImage21",ins,[("positive","CONDITIONING"),("negative","CONDITIONING"),("latent","LATENT")],[prompt,"",0],(400,0),(420,360))
+    W_.link(clip,0,te,0); lis=[]
+    for i,im in enumerate(images):
+        li=W_.node("LoadImage",[],[("IMAGE","IMAGE"),("MASK","MASK")],[im,"image"],(0,950+i*340),(300,320))
+        W_.link(li,0,te,1+i); lis.append(li)
+    W_.link(vae,0,te,1+len(images))
+    enc=W_.node("VAEEncode",[("pixels","IMAGE"),("vae","VAE")],[("LATENT","LATENT")],None,(350,950))
+    W_.link(lis[0],0,enc,0); W_.link(vae,0,enc,1)
+    for j,(name,seed,sg) in enumerate(jobs):
+        y=j*560; x=400
+        s2=W_.node("ManualSigmas",[],[("SIGMAS","SIGMAS")],[sg],(x+460,y+420))
+        sa=sample(W_,cache,te,smp,s2,enc,seed,x,y)
+        dec=W_.node("VAEDecode",[("samples","LATENT"),("vae","VAE")],[("IMAGE","IMAGE")],None,(x+1200,y))
+        W_.link(sa,0,dec,0); W_.link(vae,0,dec,1)
+        sv=W_.node("SaveImage",[("images","IMAGE")],[],["props/ground/"+name],(x+1450,y),(400,400))
+        W_.link(dec,0,sv,0)
+    W_.dump(path)

@@ -1,7 +1,8 @@
 // Random crypt floors: rooms joined by wide corridors, plus navigation (walkability, line of sight, cached flow fields)
 import * as THREE from 'three';
 import { glowSprite } from './gfx.js';
-import { PropBatch, propGeo, A, genBone } from './assets.js';
+import { PropBatch, propGeo, A, genBone } from './assets.js'
+export const CAMP_SEED = 20261128;
 import { addBox, placeStand, placeGift, BOX_KIND, propScale } from './loot.js';
 import { portalMesh } from './vfx.js';
 import { genWilds, buildWilds, WILD } from './wilds.js';
@@ -14,7 +15,9 @@ export class Floor {
   constructor(seed, depth, arena = false) {
     this.depth = depth; this.torches = []; this.fields = new Map();
     if (arena) { this.hall(rng(seed)); return; }
-    if (depth === 0) { this.camp(rng(seed)); return; }
+    // (the painted camp laid out the same every visit — Nov 28: its ground now has each stone's base, each grave and the moss round
+    // every foot painted into it, so the things must stand where the painting has them; ?gen=0 keeps the camp drawn fresh each time)
+    if (depth === 0) { this.camp(rng(GEN ? CAMP_SEED : seed)); return; }
     this.amb = [0.30, 0.31, 0.44]; this.lightR = 8.5;
     const R = rng(seed), W = 60, H = 60; this.W = W; this.H = H;
     const g = this.g = new Uint8Array(W * H); // 0 void, 1 floor, 2 wall
@@ -272,7 +275,7 @@ export class Floor {
       while (z !== bz) { put(1, 0); z += Math.sign(bz - z); } while (x !== bx) { put(0, 1); x += Math.sign(bx - x); } put(ax === bx ? 1 : 0, ax === bx ? 0 : 1); };
     path(23, 25, 14, 16); path(23, 20, 26, 8); path(24, 21, 31, 20); path(23, 26, 24, 31); // to the crypt, the north gate, the east and south gates path(14, 16, 13, 16); path(14, 16, 15, 17); path(14, 16, 14, 15);
     // (ground skirts under the props: &skirts=1, the painted camp only — placeholder patches until each prop's own is painted; terrain.js groundSkirts)
-    const SK = [], skirtOn = PAINT_BIG && onByDefault('skirts');
+    const SK = [], skirtOn = PAINT_BIG && new URLSearchParams(location.search).get('skirts') === '1'; // (off: the joins are painted into the ground now — Nov 28; &skirts=1 brings the patches back)
     // (the patches, assets/ground/skirts.png — GPT, Nov 28: one sheet of eight, cut out by tools/ground/skirts.py. Painted as the game's
     // camera sees the ground (from above at a slant, grass tufts standing up), so each is laid square to the screen — its top away
     // from the camera, a quarter turn of the world — and drawn out in depth by 1.3 against that slant. [cell, width, its depth ÷ width])

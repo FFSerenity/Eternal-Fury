@@ -8,7 +8,7 @@ async def main():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
         pg = await b.new_page(viewport={'width': 1000, 'height': 800})
         await pg.add_init_script("if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('graveTamerLang', 'zh'); sessionStorage.setItem('seeded', '1'); }")
-        await pg.goto('http://localhost:8765/index.html?mode=pact&rs=1&paint=1&flat=1')
+        await pg.goto('http://localhost:8765/index.html?mode=pact&rs=1&paint=1&flat=1&big=0&skirts=0')
         await pg.wait_for_function('window.__gt && __gt.A.ready && __gt.G.floor', timeout=90000)
         await pg.click('#bStart'); await pg.wait_for_timeout(3000)
         url = await pg.evaluate(f"""(() => {{
