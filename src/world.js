@@ -258,7 +258,8 @@ export class Floor {
     const CUT = { cut: true }, B = new PropBatch({ crypt: CUT, fence: CUT, fence_broken: CUT, fence_pillar: CUT, arch_gate: CUT, arch_gate_open: CUT, post_lantern: CUT, post_skull: CUT,
       tree_dead_large: CUT, tree_dead_medium: CUT, tree_dead_small: CUT, tree_pine_orange_large: CUT, tree_pine_orange_medium: CUT, tree_pine_yellow_medium: CUT,
       tree_pine_yellow_large: CUT, tree_pine_orange_small: CUT, tree_pine_yellow_small: CUT, tree_dead_large_decorated: CUT, wall_half: CUT, pillar: CUT, column: CUT, shrine: CUT, rubble_half: CUT,
-      gs_crypt: CUT, gs_gate: CUT, gs_fence: CUT, gs_fence_pillar: CUT, gs_lantern: CUT, gs_deadtree: CUT, gs_deadtree2: CUT, gs_deadtree3: CUT, gs_angel: CUT }); // (the generated ones too, &gen=1)
+      gs_crypt: CUT, gs_gate: CUT, gs_fence: CUT, gs_fence_pillar: CUT, gs_lantern: CUT, gs_deadtree: CUT, gs_deadtree2: CUT, gs_deadtree3: CUT, gs_angel: CUT, gs_banner: CUT, gs_banner_flame: { cut: true, flame: true },
+      gs_skullcandle_flame: { flame: true }, gs_candlegrave_flame: { flame: true } }); // (the generated ones too, &gen=1)
     const inC = (x, z) => x >= 8 && x < 32 && z >= 8 && z < 32;
     // ground
     for (let z = 7; z < 33; z += 2) for (let x = 7; x < 33; x += 2) { const n = R() < 0.3 ? 'floor_dirt_large_rocky' : 'floor_dirt_large', r = Math.floor(R() * 4) * Math.PI / 2; // (drawn either way: the rest of the camp and the wilds come out the same)
@@ -299,7 +300,12 @@ export class Floor {
     // the shrine by the spawn point
     const GEN0 = GEN && A.props.gs_shrine; // (&gen=1: the generated shrine, its steps toward the path)
     if (GEN0) { const pg = propGeo('gs_shrine'); B.add('gs_shrine', 26.5, 0, 26.5, Math.PI * 0.25, 1.3 / Math.max(0.05, pg.box.max.y)); } else B.add('shrine_candles', 26.5, 0, 26.5, -Math.PI * 0.75, 0.6); skirt('shrine', 26.5, 26.5); this.block(26, 26); this.glow(26.5, 0.8, 26.5, 0xffc060, 1.6, 0.8); this.torch(26.2, 1.0, 26.2, 5.0);
-    B.add('bench', 21.0, 0, 28.3, 0, 0.5); this.block(20, 28); this.block(21, 28);
+    // (a generated prop with its flames — tools/split-flames.mjs: the body lit, its flames unlit and glowing; h: its height in metres)
+    const genLit = (n, x, z, r, h) => { const pg = propGeo(n); if (!pg) return 0; const s = h / Math.max(0.05, pg.box.max.y); B.add(n, x, 0, z, r, s);
+      const fg = A.props[n + '_flame'] && propGeo(n + '_flame'); if (fg) { B.add(n + '_flame', x, 0, z, r, s); const c = fg.box.getCenter(new THREE.Vector3()), cr = Math.cos(r), sr = Math.sin(r);
+        this.glow(x + (c.x * cr + c.z * sr) * s, c.y * s, z + (-c.x * sr + c.z * cr) * s, 0xffb050, 0.9 + (fg.box.max.x - fg.box.min.x) * s, 0.85); } return s; };
+    // (&gen=1, the Meshy bench and the rest of the small props — GPT's six, Nov 28 — in the KayKit ones' places)
+    if (GEN && A.props.gs_bench) genLit('gs_bench', 21.0, 28.3, 0, 0.6); else B.add('bench', 21.0, 0, 28.3, 0, 0.5); this.block(20, 28); this.block(21, 28);
     // a spear for 赵云 on a relic stand, an epic one at the deepest floor's item level, just up the path from where the summoner starts
     // (turned toward the camera): taking it up makes the Sentinel him — no need to find one first (not there once a spear is owned)
     if (placeGift(this, B, 21.5, 22.5, Math.PI / 4, 'spear', 3)) this.block(21, 22); // (its item shows its own light: the epic's beam)
@@ -315,11 +321,12 @@ export class Floor {
     const PLOTS = { 19: [11, 13, 15, 17], 22: [11, 15, 17], 25: [9, 11, 15, 17], 28: [9, 15, 17] };
     // (&gen=1: the Celtic cross once only, at one plot drawn at random — the person, Nov 28; the rest the three headstones)
     const plots = []; for (const z of [19, 22, 25, 28]) for (const x of PLOTS[z]) if (!pathCells.has(z * W + x) && !pathCells.has((z + 1) * W + x)) plots.push([x, z]);
-    const crossAt = Math.floor(R() * plots.length);
+    const crossAt = Math.floor(R() * plots.length), candleAt = (crossAt + 1 + Math.floor(R() * (plots.length - 1))) % plots.length; // (&gen=1: the candle headstone once too)
     for (const [pi, [cx, cz]] of plots.entries()) {
       const name = GR[Math.floor(R() * GR.length)], gx = cx + 0.5 + (R() - 0.5) * 0.2, gz = cz + 0.5 + (R() - 0.5) * 0.2, gr = (R() - 0.5) * 0.25;
       let gp = name, gs = GS; if (GEN) { const [gn, gh] = pi === crossAt ? GEN_GR[3] : GEN_GR[Math.floor(R() * 3)]; gp = gn; gs = GSC(gn, gh) * (0.92 + R() * 0.16); }
-      const gi = B.add(gp, gx, 0, gz, gr, gs);
+      const cand = GEN && pi === candleAt && A.props.gs_candlegrave; if (cand) { gp = 'gs_candlegrave'; gs = genLit(gp, gx, gz, gr, 1.35); }
+      const gi = cand ? [] : B.add(gp, gx, 0, gz, gr, gs);
       // (a few lean a little — the person, Nov 28: one here and there may stand askew; 2–4° any way, sunk so the raised edge of its foot
       // stays in the ground. Leaning is PropBatch's 9th field)
       if (GEN && R() < 0.3) { const a = (2 + 2 * R()) * Math.PI / 180, d = R() * Math.PI * 2, b = propGeo(gp)?.box;
@@ -351,8 +358,9 @@ export class Floor {
       if (how === 'tiles' && A.props.gs_tile1) for (const [x, z] of pc) { const k = 1 + Math.floor(R() * 6), r = Math.floor(R() * 4) * Math.PI / 2 + (R() - 0.5) * 0.04;
         B.add('gs_tile' + k, x + 0.5 + (R() - 0.5) * 0.03, -sink + R() * 0.004, z + 0.5 + (R() - 0.5) * 0.03, r, 1); }
       const st = PAINT_FLAT || (PAINT_BIG && !BIG_STONES) || how === 'tiles' ? null : how === 'slab' ? stonePath(pc, W) : how === 'flat' ? tilePath(pc, W) : how === 'seg' ? tilePath3d(pc, W) : cutPath(pc, W); if (st) this.group.add(st); } // (&path=flat: the blocks as flat pictures; &path=seg: the blocks' own stones)
-    B.add('coffin', 17.4, 0, 11.8, Math.PI / 2, 0.5); this.block(17, 11); this.block(17, 12); this.coffin = { x: 17.4, z: 11.8 }; // hides the easter-egg gatling (see openCoffin)
-    B.add('post_skull', 11.2, 0, 17.6, 0, 0.5); this.block(11, 17); B.add('skull_candle', 17.4, 0, 14.5, 0, 0.5); this.block(17, 14);
+    if (GEN && A.props.gs_coffin) genLit('gs_coffin', 17.4, 11.8, Math.PI / 2, 0.7); else B.add('coffin', 17.4, 0, 11.8, Math.PI / 2, 0.5); this.block(17, 11); this.block(17, 12); this.coffin = { x: 17.4, z: 11.8 }; // hides the easter-egg gatling (see openCoffin)
+    if (GEN && A.props.gs_banner) genLit('gs_banner', 11.2, 17.6, 0, 2.4); else B.add('post_skull', 11.2, 0, 17.6, 0, 0.5); this.block(11, 17);
+    if (GEN && A.props.gs_skullcandle) { genLit('gs_skullcandle', 12.9, 15.5, Math.PI / 5, 0.85); this.block(12, 15); } else { B.add('skull_candle', 17.4, 0, 14.5, 0, 0.5); this.block(17, 14); } // (the generated one left of the crypt's steps: at 17.4, 14.5 the lantern post hid it)
     // trees inside the clearing
     // (the generated trees, a model and a height for each place — Nov 28: the Pixal3D tree once, the person's two Meshy ones, the
     // big gnarled one and the small one with an eye in its trunk, for the rest. The Meshy ones stand on their own mossy ground, its

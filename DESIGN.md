@@ -711,6 +711,13 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   each apart). High Detail remeshed (the new crypt) comes as one piece. So parts can be recombined into new props, the flames given
   their own glow, and the coffin's lid could open for the egg. (split-parts centres each piece; a KEEP option to leave them in place
   is the next step when recombining.)
+- The small props from Meshy (the person: GPT's six designs; Smart Topology ~600–1,200 each): the reliquary coffin (944) in the KayKit
+  coffin's place by the crypt (still the egg's), the bench (586), the banner pole with candles (1,087) for the skull post, the skull
+  candles (1,222) left of the crypt's steps (by the lantern post it was hidden), and the candle headstone (1,152) once per camp at a
+  plot drawn at random (as the cross). Each slimmed in place, then tools/split-flames.mjs: the pieces whose painted colour is flame
+  (warm, bright: R > 190, R − B > 110 — the wax candles are R − B ≈ 75) to a _flame model in the same frame, drawn unlit
+  (propMat flame: a MeshBasicMaterial), with a glow sprite at the flames' middle (world.js genLit). The bodies toned toward the
+  toned Meshy headstone's map (K 0.5). One of the skull's four flames is fused to its candle and stays lit by the scene.
 - The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless

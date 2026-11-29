@@ -266,7 +266,8 @@ for (const k of ['chest', 'chest_gold']) {
     b.geo.translate(0, -h.y, -h.z); b.geo.computeBoundingBox(); b.geo.computeBoundingSphere(); return { ...b, box: b.geo.boundingBox, hinge: h }; };
 }
 const MAT_CACHE = {};
-export function propMat(map, o = {}) { const k = (map ? map.uuid : 'none') + JSON.stringify(o); return MAT_CACHE[k] || (MAT_CACHE[k] = toonMat({ ...o, map, vc: !!o.vc })); }
+// (o.flame: drawn unlit at full brightness — the generated props' candle and lantern flames, split off by tools/split-flames.mjs)
+export function propMat(map, o = {}) { const k = (map ? map.uuid : 'none') + JSON.stringify(o); return MAT_CACHE[k] || (MAT_CACHE[k] = o.flame ? new THREE.MeshBasicMaterial({ map, color: 0xffffff, fog: false }) : toonMat({ ...o, map, vc: !!o.vc })); }
 // textures made in code, picked by name in a PropBatch option ({ tex: 'forest' })
 export const TEX = {};
 // collects placements and builds one InstancedMesh per prop type
