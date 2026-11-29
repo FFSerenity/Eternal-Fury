@@ -293,7 +293,8 @@ export class Floor {
     // lantern posts along the paths
     // (beside the paths, each lamp hung out over the path's edge — the person, Nov 28: two stood on the path; no longer snapped to a
     // cell's middle. r: the way its arm reaches, 0 toward +z)
-    for (const [x, z, r] of [[22.1, 21.5, Math.PI / 2], [17.5, 15.25, 0], [24.85, 15.5, -Math.PI / 2], [22.1, 26.5, Math.PI / 2]]) { this.block(Math.floor(x), Math.floor(z));
+    // (the two west of the crossing turned a quarter, their arms and flags to the screen's right — the person, Nov 28)
+    for (const [x, z, r] of [[22.1, 21.5, Math.PI], [17.5, 15.25, 0], [24.85, 15.5, -Math.PI / 2], [22.1, 26.5, Math.PI]]) { this.block(Math.floor(x), Math.floor(z));
       const gl = GEN && A.props.gs_lantern; // (&gen=1: the generated post — its arm along its −x, so a quarter turn more)
       if (gl) B.add('gs_lantern', x, 0, z, r + Math.PI / 2, 2.3 / Math.max(0.05, propGeo('gs_lantern').box.max.y)); else B.add('post_lantern', x, 0, z, r, 0.5);
       skirt('lantern', x, z); const lx = x + Math.sin(r) * (gl ? 0.7 : 0.6), lz = z + Math.cos(r) * (gl ? 0.7 : 0.6); this.glow(lx, 1.45, lz, 0xffb050, 1.2, 0.9); this.torch(lx, 1.5, lz, 5.2); }
