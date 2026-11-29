@@ -723,8 +723,9 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   (−0.032, −0.001), and the whole banner placed at 2.29 rad, so the candles face the camera and the flag hangs to the screen's left
   and faces it. The first prop made by rearranging a Meshy model's own parts. The flames' glow smaller and fainter (0.7 + 0.6 ×
   their spread, 0.7): at the candle headstone it had washed the stone out white.
-  And the two lantern posts west of the crossing (22.1, 21.5 and 22.1, 26.5) turned a quarter (r π/2 → π): their arms and lamps to
-  the screen's right, their flags on the post's left, both now seen side-on instead of end-on.
+  And the two lantern posts west of the crossing (22.1, 21.5 and 22.1, 26.5): first turned a quarter (arms to the screen's right),
+  then, the person's second thought, kept facing as they were but left for right (r π/2 → 0): the lamps to the screen's left, the
+  flags on the right of the post, facing the camera.
 - The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless
