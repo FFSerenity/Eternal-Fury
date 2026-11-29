@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { PropBatch } from './assets.js';
+import { PropBatch, genBone } from './assets.js';
 import { placeStand } from './loot.js';
 import { toonMat } from './gfx.js';
 import { LEAF, tint } from './forest.js';
-import { PAINT } from './terrain.js';
+import { PAINT, GEN } from './terrain.js';
 
 // ---------- the wilds: an open, generated stretch of haunted country around the graveyard camp ----------
 // genWilds lays it out (the grid, what stands where, where monsters wait); buildWilds turns that into props.
@@ -227,7 +227,8 @@ export function buildWilds(F, B, grp) {
     else { const p = (grove ? 0.35 : dw[i] === 0 && x > 0 && (g[i - 1] === 2 || g[i + 1] === 2 || g[i - W] === 2 || g[i + W] === 2) ? 0.5 : 0.22) * (1 - b);
       for (let k = 0; k < 2; k++) if (R() < p) FB.add(pick(R, TUFTS), x + 0.15 + R() * 0.7, 0, z + 0.15 + R() * 0.7, R() * 6.28, 0.5 * (0.9 + R() * 0.6), null, null, tint(dry > 0.4 ? LEAF.dry : LEAF.grass, R, 0.1)); }
     if (open && b < 0.3 && R() < 0.008) FB.add(pick(R, ['Bush_1_C', 'Bush_4_B']), cx, 0, cz, R() * 6.28, 0.5 * (0.8 + R() * 0.4), null, null, tint(pick(R, LEAVES[biome(cx, cz)]).map(v => v * 0.78), R));
-    if (open && !pathM[i] && R() < 0.01) { const n = pick(R, BITS); B.add(n, x + 0.2 + R() * 0.6, 0.03, z + 0.2 + R() * 0.6, R() * 6.28, n === 'skull' ? 0.35 : 0.5); } }
+    if (open && !pathM[i] && R() < 0.01) { const n = pick(R, BITS), gb = GEN && n.startsWith('bone_') && genBone(R); // (the generated bones in place of KayKit's: assets.js genBone)
+      if (gb) B.add(gb[0], x + 0.2 + R() * 0.6, 0, z + 0.2 + R() * 0.6, R() * 6.28, gb[1]); else B.add(n, x + 0.2 + R() * 0.6, 0.03, z + 0.2 + R() * 0.6, R() * 6.28, n === 'skull' ? 0.35 : 0.5); } }
   // the places
   for (const p of F.wprops) { if (p.n === 'chest') placeStand(F, B, p.x, p.z, p.r); else B.add(p.n, p.x, p.y, p.z, p.r, p.s, p.ys); } // (a ruin's stand: its item on it — loot.js)
   for (const l of F.wlights) { F.glow(l.x, l.y, l.z, l.col, l.size, l.op); if (l.torch) F.torch(l.x, l.y + 0.2, l.z, l.torch); }

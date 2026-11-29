@@ -286,6 +286,10 @@ export class PropBatch {
     return out;
   }
 }
+// (the generated bones — GPT's scattered bones → Pixal3D, split into their pieces, Nov 28: a ribcage, two long bones, two chips — in
+// place of KayKit's where the generated props are on; null when they are not. [name, scale]: one scale for all, ~KayKit's sizes)
+export function genBone(R) { if (!A.props.gs_ribcage) return null; const u = R();
+  return u < 0.2 ? ['gs_ribcage', 1.6] : u < 0.45 ? ['gs_bone1', 1.8] : u < 0.7 ? ['gs_bone2', 1.8] : u < 0.85 ? ['gs_bonechip1', 1.8] : ['gs_bonechip2', 1.8]; }
 export function propMesh(name, o = {}) { const pg = propGeo(name); return new THREE.Mesh(pg.geo, propMat(pg.map, o)); }
 
 // ---------- characters ----------

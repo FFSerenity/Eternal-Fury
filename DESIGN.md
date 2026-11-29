@@ -696,6 +696,13 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   toned to the Pixal3D tree's (retone.mjs). The big one's underside is open (you'd see the backs of its ground from below, never
   from the game's camera); hidden faces checked from above the horizon only (hiddenview low=0 — from below the open one's inside
   would count as seen): none. The five places: big 3.8 and 3.3 m, small 2.7 and 2.5, the Pixal3D tree once at 3.2 (25.6k → 16.4k).
+- Scattered bones from GPT's sheet of loose pieces (graveyard_prop_4) through Pixal3D in his ComfyUI (the person's idea: Meshy makes
+  one object and would have glued them on a plate; Pixal3D rebuilds the whole picture, every piece separate) — DecimateMesh 4000
+  before the bake (workflow gt_3d_bones). Its ground came tilted 43° (the picture's camera): tools/level-pieces.mjs fits the plane
+  under the pieces' lowest points and turns it level; tools/split-parts.mjs cuts the loose pieces apart (by place), each set down
+  and centred. Kept: the ribcage (2,076 → 1,200), two long bones (390, 380), two chips (~170); their map, darker and browner than
+  the cream bones drawn, toned toward the picture's own bone pixels (retone.mjs now takes a picture as the reference, K=0.55).
+  assets.js genBone picks one (ribcage 1.6×, the rest 1.8×) wherever the camp and the wilds scattered KayKit's bones.
 - The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless
