@@ -170,3 +170,43 @@ def img2img_refs(jobs, path, images, prompt):
         sv=W_.node("SaveImage",[("images","IMAGE")],[],["props/ground/"+name],(x+1450,y),(400,400))
         W_.link(dec,0,sv,0)
     W_.dump(path)
+
+def edit_inpaint(jobs, path, prompt, sigmas=SIG):
+    # jobs: (image, name, seed) — each picture (its alpha the hole: LoadImage's mask) repainted only inside the hole by Qwen as an
+    # editor shown that same picture (footpatch.py)
+    W_=WF(); cache,clip,vae,smp,sig=base(W_)
+    s2=W_.node("ManualSigmas",[],[("SIGMAS","SIGMAS")],[sigmas],(0,900))
+    for i,(image,name,seed) in enumerate(jobs):
+        y=i*560; x=400
+        li=W_.node("LoadImage",[],[("IMAGE","IMAGE"),("MASK","MASK")],[image,"image"],(x,y),(300,320))
+        te=W_.node("TextEncodeQwenImage21",[("clip","CLIP"),("images.image_1","IMAGE"),("vae","VAE")],[("positive","CONDITIONING"),("negative","CONDITIONING"),("latent","LATENT")],[prompt,"",0],(x+320,y),(420,300))
+        W_.link(clip,0,te,0); W_.link(li,0,te,1); W_.link(vae,0,te,2)
+        enc=W_.node("VAEEncode",[("pixels","IMAGE"),("vae","VAE")],[("LATENT","LATENT")],None,(x+760,y))
+        W_.link(li,0,enc,0); W_.link(vae,0,enc,1)
+        nm=W_.node("SetLatentNoiseMask",[("samples","LATENT"),("mask","MASK")],[("LATENT","LATENT")],None,(x+760,y+120))
+        W_.link(enc,0,nm,0); W_.link(li,1,nm,1)
+        sa=sample(W_,cache,te,smp,s2,nm,seed,x+700,y)
+        dec=W_.node("VAEDecode",[("samples","LATENT"),("vae","VAE")],[("IMAGE","IMAGE")],None,(x+1900,y))
+        W_.link(sa,0,dec,0); W_.link(vae,0,dec,1)
+        sv=W_.node("SaveImage",[("images","IMAGE")],[],["props/ground/"+name],(x+2150,y),(300,300))
+        W_.link(dec,0,sv,0)
+    W_.dump(path)
+
+def text_inpaint(jobs, path, prompt, sigmas=SIG):
+    # jobs: (image, name, seed) — as edit_inpaint but the picture not shown to the text encoder (shown it, Qwen put the slab back)
+    W_=WF(); cache,clip,vae,smp,sig=base(W_)
+    s2=W_.node("ManualSigmas",[],[("SIGMAS","SIGMAS")],[sigmas],(0,900))
+    te=encode(W_,clip,prompt,"",(400,-400))
+    for i,(image,name,seed) in enumerate(jobs):
+        y=i*560; x=400
+        li=W_.node("LoadImage",[],[("IMAGE","IMAGE"),("MASK","MASK")],[image,"image"],(x,y),(300,320))
+        enc=W_.node("VAEEncode",[("pixels","IMAGE"),("vae","VAE")],[("LATENT","LATENT")],None,(x+320,y))
+        W_.link(li,0,enc,0); W_.link(vae,0,enc,1)
+        nm=W_.node("SetLatentNoiseMask",[("samples","LATENT"),("mask","MASK")],[("LATENT","LATENT")],None,(x+320,y+120))
+        W_.link(enc,0,nm,0); W_.link(li,1,nm,1)
+        sa=sample(W_,cache,te,smp,s2,nm,seed,x+300,y)
+        dec=W_.node("VAEDecode",[("samples","LATENT"),("vae","VAE")],[("IMAGE","IMAGE")],None,(x+1500,y))
+        W_.link(sa,0,dec,0); W_.link(vae,0,dec,1)
+        sv=W_.node("SaveImage",[("images","IMAGE")],[],["props/ground/"+name],(x+1750,y),(300,300))
+        W_.link(dec,0,sv,0)
+    W_.dump(path)

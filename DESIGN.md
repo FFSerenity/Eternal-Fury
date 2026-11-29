@@ -756,6 +756,15 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   - assets/ground/camp_big.jpg is that (camp_big_A.jpg the one before). The skirts are off (`&skirts=1` brings them back), and
     the camp is laid out the same every visit when generated (world.js CAMP_SEED; ?gen=0 still draws it fresh): the painting
     has each thing's base where this layout puts it — the headstone types, their small offsets and turns, the trees' turns.
+- Mending the painted footings (Nov 28, the person: the angel's plinth, a headstone, the banner and the skull candles stood on
+  a lighter painted slab that showed round them — "cut those bits out, repaint what shows as moss, put them back"). Qwen had
+  painted each footing as a pale stone slab a little larger than the thing. tools/ground/footpatch.py cuts a 512 px crop
+  (3.25 m) of the 4096 painting round each thing (26), its foot grown 7 cm the hole; Qwen repaints only inside the hole
+  (workflow.edit_inpaint: its latent masked, SetLatentNoiseMask) as moss, tufts and damp soil (camp_prompt_footpatch.txt),
+  and the crops are laid back through the feathered hole. Shown the crop as an editor it put the slab back in ten of them
+  (headstones mostly): those ten again from the prompt alone, not shown the picture (workflow.text_inpaint). Darkening the
+  slabs instead (footshade.py) was tried first: a black hexagon showed under the banner.
+  And the Pixal3D tree floated: it stands on the tips of its splayed roots — sunk 7% of its height.
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.

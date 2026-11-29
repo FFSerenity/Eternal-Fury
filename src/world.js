@@ -374,7 +374,10 @@ export class Floor {
     const GT = [['gs_deadtree2', 3.8], ['gs_deadtree', 3.2], ['gs_deadtree3', 2.7], ['gs_deadtree2', 3.3], ['gs_deadtree3', 2.5]];
     for (const [i, [x, z, t]] of [[29.5, 10.5, 'tree_dead_large'], [10.5, 30.5, 'tree_dead_medium'], [30.5, 29.5, 'tree_dead_small'], [28.5, 17.5, 'tree_dead_medium'], [19.5, 30.5, 'tree_dead_small']].entries()) {
       const tr = R() * 6.28; let [gn, gh] = GT[i]; if (GEN && !A.props[gn]) gn = 'gs_deadtree';
-      if (GEN && A.props[gn]) B.add(gn, x, 0, z, tr, gh / Math.max(0.05, propGeo(gn).box.max.y)); else B.add(t, x, 0, z, tr, 0.5);
+      // (the Pixal3D tree stands on the tips of its splayed roots, the rest of it in the air — the person, Nov 28: "floating";
+      // sunk 7% of its height, its roots then run into the ground)
+      const sink = gn === 'gs_deadtree' ? 0.07 * gh : 0;
+      if (GEN && A.props[gn]) B.add(gn, x, -sink, z, tr, gh / Math.max(0.05, propGeo(gn).box.max.y)); else B.add(t, x, 0, z, tr, 0.5);
       this.block(Math.floor(x), Math.floor(z)); if (!GEN || gn === 'gs_deadtree') skirt('tree', x, z); }
     if (SK.length) this.group.add(groundSkirts(SK));
     // fence around the clearing, with an arch gate on the far side (it only looks out on the woods) and the two gates out into the wilds (east and south)
