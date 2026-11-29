@@ -765,6 +765,17 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   (headstones mostly): those ten again from the prompt alone, not shown the picture (workflow.text_inpaint). Darkening the
   slabs instead (footshade.py) was tried first: a black hexagon showed under the banner.
   And the Pixal3D tree floated: it stands on the tips of its splayed roots — sunk 7% of its height.
+- Standing things on the ground (Nov 28, the person: the Pixal3D tree leans, a bone floats — look for more like them). A check
+  over every generated model (how much of its foot touches its lowest 1.5%, and whether its middle stands over that) found two
+  more: the candle shrine stood tilted 12° (its back corners ~12 cm up; its bottom faces cut away as hidden, so nothing showed it),
+  and every bone and the ribcage lay propped as they had in Pixal3D's heap. tools/level-roots.mjs levels a thing by its foot —
+  in 24 directions round it the farthest-out low point, the plane through them (curled-up roots dropped) turned flat: the tree
+  (25°; its roots' lowest quarter at the ground, sunk 2% more in the camp) and the shrine (by its plinth's edge, then centred).
+  tools/rest_pose.py (trimesh's stable poses: how a loose piece comes to rest, the one nearest to how it lay) with
+  dump-verts.mjs / apply-matrix.mjs lays each bone and the ribcage down on both ends (turned 15–32°).
+  The person's Meshy trees' own ground (yellow moss, bluish stones) toned to the painting (tools/tone-base.mjs): the texels
+  their lowest 4–14% paint, found by drawing their triangles into the map's UV space, matched in YCbCr to the painted ground
+  round the four trees as the game shows it (tools/ground/ground_stats.py: its tone ×0.66, saturation ×0.78).
 - Ground skirts (`&skirts=1`, terrain.js groundSkirts): a flat quad with a soft see-through edge under each prop, from one atlas,
   lit like the painted ground, a hair above it — placeholders cut from the painting itself (assets/ground/skirts_tmp.png) until
   each prop's own is painted from the effect picture.
