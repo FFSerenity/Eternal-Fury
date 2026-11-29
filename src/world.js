@@ -303,7 +303,7 @@ export class Floor {
     // (a generated prop with its flames — tools/split-flames.mjs: the body lit, its flames unlit and glowing; h: its height in metres)
     const genLit = (n, x, z, r, h) => { const pg = propGeo(n); if (!pg) return 0; const s = h / Math.max(0.05, pg.box.max.y); B.add(n, x, 0, z, r, s);
       const fg = A.props[n + '_flame'] && propGeo(n + '_flame'); if (fg) { B.add(n + '_flame', x, 0, z, r, s); const c = fg.box.getCenter(new THREE.Vector3()), cr = Math.cos(r), sr = Math.sin(r);
-        this.glow(x + (c.x * cr + c.z * sr) * s, c.y * s, z + (-c.x * sr + c.z * cr) * s, 0xffb050, 0.9 + (fg.box.max.x - fg.box.min.x) * s, 0.85); } return s; };
+        this.glow(x + (c.x * cr + c.z * sr) * s, c.y * s, z + (-c.x * sr + c.z * cr) * s, 0xffb050, 0.7 + 0.6 * (fg.box.max.x - fg.box.min.x) * s, 0.7); } return s; }; // (a smaller, fainter glow: the candle headstone washed out white)
     // (&gen=1, the Meshy bench and the rest of the small props — GPT's six, Nov 28 — in the KayKit ones' places)
     if (GEN && A.props.gs_bench) genLit('gs_bench', 21.0, 28.3, 0, 0.6); else B.add('bench', 21.0, 0, 28.3, 0, 0.5); this.block(20, 28); this.block(21, 28);
     // a spear for 赵云 on a relic stand, an epic one at the deepest floor's item level, just up the path from where the summoner starts
@@ -359,7 +359,8 @@ export class Floor {
         B.add('gs_tile' + k, x + 0.5 + (R() - 0.5) * 0.03, -sink + R() * 0.004, z + 0.5 + (R() - 0.5) * 0.03, r, 1); }
       const st = PAINT_FLAT || (PAINT_BIG && !BIG_STONES) || how === 'tiles' ? null : how === 'slab' ? stonePath(pc, W) : how === 'flat' ? tilePath(pc, W) : how === 'seg' ? tilePath3d(pc, W) : cutPath(pc, W); if (st) this.group.add(st); } // (&path=flat: the blocks as flat pictures; &path=seg: the blocks' own stones)
     if (GEN && A.props.gs_coffin) genLit('gs_coffin', 17.4, 11.8, Math.PI / 2, 0.7); else B.add('coffin', 17.4, 0, 11.8, Math.PI / 2, 0.5); this.block(17, 11); this.block(17, 12); this.coffin = { x: 17.4, z: 11.8 }; // hides the easter-egg gatling (see openCoffin)
-    if (GEN && A.props.gs_banner) genLit('gs_banner', 11.2, 17.6, 0, 2.4); else B.add('post_skull', 11.2, 0, 17.6, 0, 0.5); this.block(11, 17);
+    if (GEN && A.props.gs_banner) genLit('gs_banner', 11.2, 17.6, 2.29, 2.4); // (the candles toward the camera, the crossbar — turned 94° in the model, tools/turn-pieces.mjs — to the screen's left: the person, Nov 28)
+    else B.add('post_skull', 11.2, 0, 17.6, 0, 0.5); this.block(11, 17);
     if (GEN && A.props.gs_skullcandle) { genLit('gs_skullcandle', 12.9, 15.5, Math.PI / 5, 0.85); this.block(12, 15); } else { B.add('skull_candle', 17.4, 0, 14.5, 0, 0.5); this.block(17, 14); } // (the generated one left of the crypt's steps: at 17.4, 14.5 the lantern post hid it)
     // trees inside the clearing
     // (the generated trees, a model and a height for each place — Nov 28: the Pixal3D tree once, the person's two Meshy ones, the

@@ -718,6 +718,11 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   (warm, bright: R > 190, R − B > 110 — the wax candles are R − B ≈ 75) to a _flame model in the same frame, drawn unlit
   (propMat flame: a MeshBasicMaterial), with a glow sprite at the flames' middle (world.js genLit). The bodies toned toward the
   toned Meshy headstone's map (K 0.5). One of the skull's four flames is fused to its candle and stays lit by the scene.
+  Then (the person: the candles to the front, the crossbar turned 90° to point left): tools/turn-pieces.mjs lists a model's loose
+  pieces and turns chosen ones about an upright axis — the flag, the crossbar and its three brackets turned −94° about the pole
+  (−0.032, −0.001), and the whole banner placed at 2.29 rad, so the candles face the camera and the flag hangs to the screen's left
+  and faces it. The first prop made by rearranging a Meshy model's own parts. The flames' glow smaller and fainter (0.7 + 0.6 ×
+  their spread, 0.7): at the candle headstone it had washed the stone out white.
 - The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless
