@@ -342,9 +342,10 @@ export class Floor {
     // (&gen=1: the generated statue and sarcophagus where the person's effect picture has them — its camera is our own, so traced back exactly)
     if (GEN) for (const [n, x, z, r, h, cells] of [['gs_angel', 12.7, 28.7, Math.PI * 0.25, 2.3, [[12, 28]]], ['gs_sarcophagus', 27.5, 23.9, 0, 0.62, [[26, 23], [27, 23], [28, 23]]]])
       if (A.props[n]) { B.add(n, x, 0, z, r, GSC(n, h)); for (const [cx, cz] of cells) this.block(cx, cz); skirt(n === 'gs_angel' ? 'angel' : 'sarc', x, z); }
-    for (let i = 0; i < 14; i++) { const x = 9 + R() * 21, z = 9 + R() * 21; if (g[Math.floor(z) * W + Math.floor(x)] === 1 && !nearPath(x, z)) { const n = ['bone_A', 'bone_B', 'ribcage', 'pumpkin_yellow_small'][Math.floor(R() * 4)], gb = GEN && n !== 'pumpkin_yellow_small' && genBone(R);
+    for (let i = 0; i < 14; i++) { const x = 9 + R() * 21, z = 9 + R() * 21; if (g[Math.floor(z) * W + Math.floor(x)] === 1 && !nearPath(x, z)) { const n = ['bone_A', 'bone_B', 'ribcage', 'pumpkin_yellow_small'][Math.floor(R() * (GEN ? 3 : 4))], gb = GEN && n !== 'pumpkin_yellow_small' && genBone(R);
       if (gb) B.add(gb[0], x, 0, z, R() * 6.28, gb[1]); else B.add(n, x, 0.03, z, R() * 6.28, 0.5); } }
-    for (const [x, z] of [[27.5, 13.5], [29.5, 23.5], [19.5, 10.5]]) { B.add('pumpkin_orange_jackolantern', x, 0, z, R() * 6.28, 0.5); this.block(Math.floor(x), Math.floor(z)); this.glow(x, 0.35, z, 0xff9a30, 0.9, 0.7); }
+    // (no pumpkins in the generated camp — the person, Nov 28)
+    if (!GEN) for (const [x, z] of [[27.5, 13.5], [29.5, 23.5], [19.5, 10.5]]) { B.add('pumpkin_orange_jackolantern', x, 0, z, R() * 6.28, 0.5); this.block(Math.floor(x), Math.floor(z)); this.glow(x, 0.35, z, 0xff9a30, 0.9, 0.7); }
     // (one block wide again, the person, Nov 27 — as the KayKit tiles were laid; &wide=1: two, as the painted trial had them)
     // (&big=1: the painting's own painted path, the stones put away — the person, Nov 27: paint the whole ground first, then lay
     // things on it; a path wants doing together with what's under it. &big=1&stones=1: the stones on it, the painting dark under them)

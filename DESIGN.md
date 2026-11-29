@@ -726,6 +726,8 @@ the fence and the foot of the graves, scattered autumn leaves, a blue-violet mis
   And the two lantern posts west of the crossing (22.1, 21.5 and 22.1, 26.5): first turned a quarter (arms to the screen's right),
   then, the person's second thought, kept facing as they were but left for right (r π/2 → 0): the lamps to the screen's left, the
   flags on the right of the post, facing the camera.
+  No pumpkins in the generated camp any more (the person, Nov 28): neither the three jack-o'-lanterns nor the small ones among
+  the loose bones (?gen=0 keeps them).
 - The painted camp on the main address (Nov 28, the person: hardly anyone is playing yet; the main address from now on): paint,
   big, gen and skirts are on by default (terrain.js onByDefault; GEN exported with PAINT), each turned off with =0 — ?paint=0 is
   the KayKit camp as it was, ?gen=0 its KayKit props, ?skirts=0, ?big=0 the splat-map ground. assets.js loads gen_scene unless
