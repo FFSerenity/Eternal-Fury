@@ -39,6 +39,11 @@ export const SETS = {
     pierce: 1.6, bow: { min: 6, max: 13, cd: 5, n: 3, gap: 0.28, mult: 0.55 },
     desc: tr('骸骨卫士化身赵云。移动快，枪长刺得远，每一枪都穿透目标身后一条线上的敌人（再远 1.6 米）。背上一张弓：敌人还在 6–13 米外时停下连射三支穿透箭，再提枪冲上去。',
       'The Sentinel becomes Zhao Yun. Quick on his feet, a long reach, and every thrust runs on through the line behind the target (1.6 m further). A bow on his back: at enemies still 6–13 m off he stops and looses three piercing arrows, then goes in with the spear.') },
+  // the Crimson Oathblade (黑骑士): the skeleton becomes the dark knight — slow and heavy, the longest reach of the blades, every swing a
+  // wide cleave that throws them back; tough under his plate. His moves are the Unreal pack's greatsword clips (pactskills.js MOVES.DK)
+  DK: { name: tr('血誓巨剑', 'Oathblade'), style: tr('黑骑士', 'Dark Knight'), icon: '🗡️', mv: 2.2, hp: 1.25, dmg: 1.6, arm: 12, cd: 1.7, wind: 0.6, range: 2.1, eva: 0.14, arc: 1.4, side: 0.9, knock: 3.2, heavy: true,
+    desc: tr('骸骨卫士化身黑骑士。巨剑和他一样高，每一剑都扫开面前一大片并击退；铠甲厚、生命高，但脚步慢、闪避低。胸前符文、头盔目缝和剑身的红光会随技能亮起。',
+      'The Sentinel becomes the Dark Knight. A blade as tall as he is: every swing cuts a wide swathe and throws them back; heavy plate and more life, but slow on his feet and hard to miss. The red light in his rune, his visor and his blade flares with his skills.') },
 };
 // what s 战魂 stacks give, in %: +6% damage and +4% attack speed a stack up to 25 (every skill awake), then +3% and +1.5% (it grew too
 // strong late on, gear multiplying it again); +2.5% life a stack all the way; move speed +2% a stack, at most +30%
@@ -58,7 +63,7 @@ const killWorth = v => v.boss ? 12 : v.champ ? 4 : v.kind === 'brute' ? 2 : 1; /
 // 魂能 from a corpse; lvlCost: what a summon level used to cost (only to pay old saves back, pactMigrate)
 export const soulOf = c => Math.max(1, Math.round(({ imp: 1, archer: 2, shaman: 2, brute: 3 }[c.kind] || 1) * (1 + 0.25 * (c.level - 1)) * (c.boss ? 12 : c.champ ? 3 : 1)));
 export const lvlCost = L => Math.round(10 * Math.pow(L, 1.45));
-export const heroName = () => (G.pact && G.pact.wset === 'SPR' ? tr('赵云', 'Zhao Yun') : tr('骸骨卫士', 'Bone Sentinel')); // (the spear: the skeleton has become Zhao Yun)
+export const heroName = () => (G.pact && G.pact.wset === 'SPR' ? tr('赵云', 'Zhao Yun') : G.pact && G.pact.wset === 'DK' ? tr('黑骑士', 'Dark Knight') : tr('骸骨卫士', 'Bone Sentinel')); // (the spear: the skeleton has become Zhao Yun)
 
 // ---------- the skeleton's entry (one, rebuilt on every summon) ----------
 const P8 = G.pact;
@@ -77,7 +82,7 @@ export function initGear() {
   P8.gear = P8.wset === 'GS' ? { w: rollHeroItem(G.uid++, L, 0, 'gs') } : { w: rollHeroItem(G.uid++, L, 0, 'sword'), a: rollHeroItem(G.uid++, L, 0, 'shield') };
 }
 // a whole set at a quality (the test arena): the style's weapon, and a shield with the sword or the mace
-export function equipSet(style, q, il) { P8.gear = style === 'GS' || style === 'SPR' ? { w: rollHeroItem(G.uid++, il, q, style === 'SPR' ? 'spear' : 'gs') } : { w: rollHeroItem(G.uid++, il, q, style === 'PAL' ? 'mace' : 'sword'), a: rollHeroItem(G.uid++, il, q, 'shield') }; PH.gear(heroEntry()); }
+export function equipSet(style, q, il) { P8.gear = style === 'GS' || style === 'SPR' || style === 'DK' ? { w: rollHeroItem(G.uid++, il, q, style === 'SPR' ? 'spear' : style === 'DK' ? 'oathblade' : 'gs') } : { w: rollHeroItem(G.uid++, il, q, style === 'PAL' ? 'mace' : 'sword'), a: rollHeroItem(G.uid++, il, q, 'shield') }; PH.gear(heroEntry()); }
 
 // ---------- hooks the unit code calls (see PH in units.js) ----------
 PH.stats = u => {

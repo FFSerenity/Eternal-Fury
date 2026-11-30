@@ -112,6 +112,9 @@ uniform vec4 uTL[TN]; uniform vec3 uTC;
 uniform float uCut; uniform vec2 uCutC; uniform float uCutR; uniform float uCutZ;
 uniform sampler2D uMap; uniform sampler2D uNMap; uniform sampler2D uMR;
 uniform float uHoly; // 圣骑士 (the mace and shield): its black armour and its weapons turned to gold
+#ifdef EMIS
+uniform sampler2D uEm; uniform vec4 uEmC; // the dark knight's LED lines (黑骑士): where the mask is lit, the line's own colour, uEmC.a its strength
+#endif
 uniform vec3 uLook; // x: albedo boost (the Sentinel's dark scan 1.3), y: eye glow (its blue sockets; 0 for Zhao Yun, whose blue is cloth), z: polished metal (Zhao Yun's silver)
 varying vec3 vN; varying vec3 vW; varying vec3 vC; varying float vVZ; varying vec2 vUv;
 float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -223,6 +226,12 @@ void main(){
     if (uSoul.w > 0.5 && uSoul.w < 1.5) col = vec3(bone, seam, body); }
   if (uSoul.w > 1.5) col = vec3(hCloth, hPlate * (1.0 - hCloth), 0.0); // (debug: the paladin's cloth red, its plate green)
   #endif
+  #ifdef EMIS
+  // lit like an LED strip under a diffuser: the line's own flat red, a hotter core along its middle, no light spilled round it (the
+  // albedo under it is darkened at build time, tools/dk-glow.py, so the lit line stays red)
+  { float e = texture2D(uEm, vUv).r; vec3 led = mix(uEmC.rgb, mix(uEmC.rgb, vec3(1.0, 0.62, 0.5), 0.55), smoothstep(0.82, 1.0, e)) * uEmC.a;
+    col = mix(col, led, smoothstep(0.08, 0.55, e) * min(1.0, uEmC.a)); col += led * 0.25 * smoothstep(0.5, 1.0, e) * max(0.0, uEmC.a - 1.0); }
+  #endif
   float fr = 1.0 - max(dot(N, V), 0.0);
   col += vec3(0.5, 0.62, 0.85) * pow(fr, 2.5) * 0.34;               // a cool edge so the silhouette reads on dark floors
   float rs = max(uRim.r, max(uRim.g, uRim.b));
@@ -233,8 +242,10 @@ void main(){
 }`;
 export function realMat(o = {}) {
   const u = o.u || charUniforms(o);
-  return new THREE.ShaderMaterial({ vertexShader: TOON_V, fragmentShader: REAL_F, defines: o.plume ? { PLUME: '' } : {},
-    uniforms: { ...SH, ...u, uLook: u.uLook || (u.uLook = { value: new THREE.Vector3(1.3, 1, 0) }), uCut: { value: o.cut ? 1 : 0 }, uMap: { value: o.map }, uNMap: { value: o.nmap }, uMR: { value: o.mr } } });
+  const defines = {}; if (o.plume) defines.PLUME = ''; if (o.em) defines.EMIS = ''; // (o.em: an emissive mask — the dark knight's LED lines)
+  return new THREE.ShaderMaterial({ vertexShader: TOON_V, fragmentShader: REAL_F, defines,
+    uniforms: { ...SH, ...u, uLook: u.uLook || (u.uLook = { value: new THREE.Vector3(1.3, 1, 0) }), uCut: { value: o.cut ? 1 : 0 }, uMap: { value: o.map }, uNMap: { value: o.nmap }, uMR: { value: o.mr },
+      ...(o.em ? { uEm: { value: o.em }, uEmC: u.uEmC || (u.uEmC = { value: new THREE.Vector4(1.0, 0.07, 0.04, 1.0) }) } : {}) } });
 }
 const OUT_V = `
 #include <common>

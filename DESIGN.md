@@ -412,6 +412,44 @@ A separate mode with its own save (start screen). The fun to find: one summon yo
   9.5 m). While it lasts, 10% of the damage he deals heals the summoner too (at most 60% of the summoner's life a rescue — his blows are
   big beside it). 40 s cooldown.
 
+## 巨剑 · 黑骑士 / The Crimson Oathblade: the Dark Knight (Nov 30, 2026 — first cut, for discussion)
+A fifth weapon style: the Crimson Oathblade (血誓巨剑, HERO_GEAR.oathblade, style DK, two-handed) makes the Sentinel the dark knight,
+as the spear makes it Zhao Yun. An epic one waits on a relic stand in the camp (24, 20), across the path from the spear's.
+- Model: Crimson Vanguard, Meshy 7.5 from the person's GPT sheet (three pictures: the knight with a sword as tall as he is, red runes
+  lit on his breastplate, his visor and the blade), remeshed to 20.8k triangles, rigged and animated in Meshy by the person (Mixamo
+  skeleton). His rig needs no weight moves (its helper bones — tabard, thigh plates, knee bones, scarf, plume — stay rigid with their
+  parents); his gauntlets have a thumb and one finger chain. tools/dk-fix-rig.mjs: the Meshy motions he keeps renamed DK_*, the Unreal
+  clips merged as DK_UE_*, the hips' drift out of the loops, the LED mask and the darkened albedo put in, simplified to 70% (14.8k);
+  then tools/build-hero.mjs → assets/hero_dk.glb (1.6 MB). The sword: tools/dk-weapon.mjs → assets/hero_dkweap.glb ('oathblade',
+  2k triangles, blade along +y, the grip's middle at the origin).
+- Red LED lines, no glow round them (the person: "like an LED strip"): tools/dk-glow.py rasterizes every triangle into UV space to know
+  each texel's place on him in the rest pose, and picks — the breastplate rune's silver relief (bright texels in a band down the middle,
+  wider over its branches), what shows through the visor's slits (the dark inside of the helmet behind the eye slits and the gaps beside
+  the nose plate: set back from the visor, facing forward — not the cheek plates' inlays nor the neck), and on the sword the red inlay of
+  the crossguard's cross and the fuller's line (not the grip's red wrap). Under a line the albedo is darkened to deep red so the light
+  reads red, not pink on silver. gfx.js REAL_F (EMIS): the line's flat red, a hotter core, uEmC.a its strength — breathing slowly,
+  flaring with every blow, his skills' wind-ups (up to 2.6×) and Blood Oath's heals (assets.js dkLed).
+- Motions: the Unreal pack's greatsword clips (Sword & Spear Animation, Sword/*: the person exported them as FBX), moved onto him by
+  tools/bl_dk_ue.py (bl_zy_ue.py's copy: the knuckle is the middle finger's root, as his gauntlet has no little finger). The walk and
+  run cut to one steady cycle (frames 31–67, 19–49: the clips start from and stop in the guard). Their root motion → src/dkroot.js.
+  Four clips are left out: they throw or drop the sword (Attack 2 Times B, Spin Attack Horizontal, Flex, Dead). The sword: Unreal
+  hangs SM_Sword on ik_hand_r, blade along the bone's +y and width along +x (checked: the swings move the tip edge-first); keyed ~8.5 cm
+  off hand_r in every clip he uses, so it is mounted once in his right hand (DK_SWORD: the mean over every frame, in a frame of the hand
+  made from the wrist, middle knuckle and thumb root — 15–28° of play in the attacks, unseen at game size). 2.2 m in his hand.
+- Meshy's motions kept: Arise (his summon: up off the ground into a guard), the Charged Ground Slam (his sunder), Fall Dead (his death)
+  and a few to try (Sword Judgment, Axe Spin Attack, Triple Combo, Reaping Swing, Heavy Hammer Swing, Jump and Slam, Charged Upward
+  Slash, Kneel and Stand, Relax then Strike).
+- Moves (pactskills.js MOVES.DK, run as Zhao Yun's Unreal moves: spStart / spTick on their own clip time and root motion, pace 1.2;
+  dkTick adds his touches). Swings in turn: Vertical Slash (one overhead cleave, 1.35×), Attack 2 Times A (a lunge and two cuts),
+  Attack 3 Times C (three cuts, the last a heavy one). 赤轮斩 Crimson Wheel (charge, 3.5–9 m): Spin Attack Vertical — a forward roll
+  with the blade, its dash stretched to the target, cutting through what is in the way, then a cleave into the ground (a slam mark).
+  血誓招架 Oath Parry (guard): the Defend pose, then the Vertical Slash's cleave and its red qi fanned. 猩红龙卷 Crimson Tornado (whirl):
+  the Tornado Attack, ~4 m on, a cut all round at each of four turns. 断罪裂地 Ruinous Slam (sunder): the Charged Ground Slam — the
+  blade raised and held while his lines and a blood-red fire on the blade gather, then into the ground: three rings of red light (3.6 m
+  and on), 3.2×, a 1 s stun, the weak (non-elites under 25%) cut down. 嗜血之誓 Blood Oath (leech): Life Steal, his lines flaring.
+- Stats (pact.js SETS.DK): slow (2.2), much life (1.25×) and plate (+12), the heaviest blows (1.6×), long reach (2.1), little evasion.
+- The arena has a row of his moves (试炼场 → 卫士 · 召唤师 → 黑骑士).
+
 ## 野外的敌人 / The wilds' foes (Nov 2026)
 The wilds hold no skeletons: the living (KayKit Adventurers — Knight, Barbarian, Rogue, Rogue Hooded, and the Mage *with* its hat;
 the summoner is the bare-headed Mage) and flying vermin (Quaternius Ultimate Monsters — Goleling as the bat, Ghost, Ghost Skull).

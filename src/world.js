@@ -313,6 +313,8 @@ export class Floor {
     // a spear for 赵云 on a relic stand, an epic one at the deepest floor's item level, just up the path from where the summoner starts
     // (turned toward the camera): taking it up makes the Sentinel him — no need to find one first (not there once a spear is owned)
     if (placeGift(this, B, 21.5, 22.5, Math.PI / 4, 'spear', 3)) this.block(21, 22); // (its item shows its own light: the epic's beam)
+    // and the dark knight's Crimson Oathblade on one of its own, across the path from it (Nov 30: to try him)
+    if (placeGift(this, B, 24.0, 20.0, Math.PI / 4, 'oathblade', 3)) this.block(24, 20);
     // graveyard plot
     // (painted camp: all headstones, a size up — the concept's are; the little wooden markers read as clutter there)
     const GR = PAINT ? ['grave_A', 'grave_B', 'gravestone', 'gravestone', 'gravestone'] : ['grave_A', 'grave_B', 'gravestone', 'gravestone', 'gravemarker_A', 'gravemarker_B'], GS = PAINT ? 0.65 : 0.5, graves = [];

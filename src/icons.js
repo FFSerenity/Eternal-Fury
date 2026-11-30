@@ -26,13 +26,13 @@ function shot(obj, size) { initR(); R.setPixelRatio(1); R.setSize(size, size, fa
 // and leaning the other way, a little smaller. [rot x, y, z, frame size ÷ length]
 // The spear (赵云's): too long and thin to read whole at icon size — its head and tassel big across the corner, point up and right, the
 // shaft running out of the frame below (the 5th number: the frame's centre moved toward the point, a fraction of its length)
-const ICON_ROT = { hw_greatsword: [0.15, 0, -0.78, 0.92], hw_sword: [0.15, 0.9, 0.78, 1.18], hw_mace: [0.2, 0.6, -0.6, 1.05], hw_spear: [0.12, 0, -0.72, 0.42, 0.31] };
+const ICON_ROT = { hw_greatsword: [0.15, 0, -0.78, 0.92], hw_sword: [0.15, 0.9, 0.78, 1.18], hw_mace: [0.2, 0.6, -0.6, 1.05], hw_spear: [0.12, 0, -0.72, 0.42, 0.31], hw_oathblade: [0.15, 0, -0.78, 0.92] };
 // all icons are made once, right after the models are loaded
 export function makeIcons() {
   initR(); const models = new Set();
   for (const t in WEAPONS) for (const b of WEAPONS[t].bases) models.add(b.model);
   for (const m of ['sk_shield_large', 'shield_round', 'shield_square']) models.add(m);
-  if (A.heroWeap.sword) for (const m of ['hw_greatsword', 'hw_sword', 'hw_mace', 'hw_shield', 'hw_spear']) models.add(m); // 魂契: the Sentinel's gear (and Zhao Yun's spear)
+  if (A.heroWeap.sword) for (const m of ['hw_greatsword', 'hw_sword', 'hw_mace', 'hw_shield', 'hw_spear', 'hw_oathblade']) if (A.heroWeap[m.slice(3)]) models.add(m); // 魂契: the Sentinel's gear (and Zhao Yun's spear)
   for (const m of models) { const pg = propGeo(m); if (!pg) continue;
     const g = new THREE.Group(), mesh = new THREE.Mesh(pg.geo, propMat(pg.map)), c = pg.box.getCenter(new THREE.Vector3()), sz = pg.box.getSize(new THREE.Vector3());
     const shield = sz.y < sz.x * 1.4 && sz.z < sz.x, R = (globalThis.__iconRot || {})[m] || ICON_ROT[m];
@@ -53,7 +53,7 @@ globalThis.__icons = ICON; // (tests: the icons as made)
 // skull face, eyes lit; remade only when the crest or the soul light changes
 const HPV = { k: '', url: '' }, HEAD_CAM = [0.12, 0.06, 1.12, 0.42]; // look-at above the head bone, camera above that, distance, its turn
 export function heroHeadURL(en, fury = 0) {
-  const g = en.gear || {}, key = [plumeTier(fury), soulTier(fury), en.wset === 'SPR' ? 'zy' : '', String(globalThis.__headCam || '')].join(':'); // (the spear: Zhao Yun's face) if (HPV.k === key) return HPV.url;
+  const g = en.gear || {}, key = [plumeTier(fury), soulTier(fury), en.wset === 'SPR' ? 'zy' : en.wset === 'DK' ? 'dk' : '', String(globalThis.__headCam || '')].join(':'); // (the spear: Zhao Yun's face) if (HPV.k === key) return HPV.url;
   if (!A.hero) return ''; initR(); const m = makeUnitMesh('brute', { hero: true, wset: en.wset, gear: g });
   const C = globalThis.__headCam || HEAD_CAM; play(m, 'Stand', {}); m.mixer.update(0.4); m.root.rotation.y = C[3]; m.root.updateMatrixWorld(true);
   heroWeaponPose({ mesh: m, fury, dead: false, spawnT: 0, x: 0, z: 0 }, 0.016, null);

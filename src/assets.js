@@ -9,19 +9,19 @@ import { ELEM, WEAPONS, ARMORS, QUAL } from './data.js';
 import { PACT } from './state.js';
 import { ZY_SPEAR } from './zyroot.js';
 
-export const A = { chars: {}, clips: {}, props: {}, crits: {}, hero: null, heroClips: {}, heroWeap: {}, zy: null, ready: false };
+export const A = { chars: {}, clips: {}, props: {}, crits: {}, hero: null, heroClips: {}, heroWeap: {}, zy: null, dk: null, ready: false };
 const ZY_WEAP = new Set();
 const CHAR_FILES = ['mage', 'sk_minion', 'sk_warrior', 'sk_rogue', 'sk_mage', 'hu_knight', 'hu_barbarian', 'hu_rogue', 'hu_rogue_hood'], PROP_FILES = ['weapons', 'dungeon', 'graveyard', 'forest', 'gen_props', ...(typeof location !== 'undefined' && ['paint', 'gen'].every(k => new URLSearchParams(location.search).get(k) !== '0') ? ['gen_scene'] : [])]; // (gen_props: the generated display stands, barrels, crates and urns — tools/pack-props.mjs)
 const CRIT_FILES = ['fly_bat', 'fly_ghost', 'fly_wraith']; // the wilds' flying vermin: own rig, own clips (Quaternius)
 export async function loadAll(onProgress = () => {}) {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const jobs = [...CHAR_FILES.map(f => ['char', f]), ...CRIT_FILES.map(f => ['crit', f]), ['anims', 'anims'], ...PROP_FILES.map(f => ['props', f]),
-    ...(PACT ? [['hero', 'hero'], ['heropack', 'hero_sns'], ['heropack', 'hero_gs'], ['heroweap', 'hero_weapons'], ['zy', 'hero_zy'], ['zyweap', 'hero_zyweap'], ...(globalThis.__extraPacks || []).map(n => ['heropack', n])] : [])]; // the realistic skeleton: 魂契 only (tests: more clip packs)
+    ...(PACT ? [['hero', 'hero'], ['heropack', 'hero_sns'], ['heropack', 'hero_gs'], ['heroweap', 'hero_weapons'], ['zy', 'hero_zy'], ['zyweap', 'hero_zyweap'], ['dk', 'hero_dk'], ['dkweap', 'hero_dkweap'], ...(globalThis.__extraPacks || []).map(n => ['heropack', n])] : [])]; // the realistic skeleton: 魂契 only (tests: more clip packs)
   let done = 0;
   await Promise.all(jobs.map(async ([kind, name]) => {
     const g = await loader.loadAsync(`assets/${name}.glb`);
     // colours are treated as display colours everywhere (no colour management), so textures must not be sRGB-decoded
-    g.scene.traverse(o => { if (o.material && o.material.map) o.material.map.colorSpace = THREE.NoColorSpace; });
+    g.scene.traverse(o => { if (o.material && o.material.map) o.material.map.colorSpace = THREE.NoColorSpace; if (o.material && o.material.emissiveMap) o.material.emissiveMap.colorSpace = THREE.NoColorSpace; });
     if (kind === 'char') A.chars[name] = g.scene;
     else if (kind === 'crit') A.crits[name] = { scene: g.scene, clips: Object.fromEntries(g.animations.map(c => [c.name, c])) };
     else if (kind === 'anims') for (const c of g.animations) A.clips[c.name] = c;
@@ -32,6 +32,8 @@ export async function loadAll(onProgress = () => {}) {
     else if (kind === 'heropack') for (const c of g.animations) A.heroClips[c.name] = c; // weapon-style clip packs: rig + clips only, same bone names
     else if (kind === 'heroweap') { for (const n of g.scene.children) if (!ZY_WEAP.has(n.name)) A.heroWeap[n.name] = n; }
     else if (kind === 'zyweap') for (const n of g.scene.children) { ZY_WEAP.add(n.name); A.heroWeap[n.name] = n; } // (Zhao Yun's spear, bow and quiver: his spear wins over the weapon sheet's, whichever file comes in first)
+    else if (kind === 'dkweap') for (const n of g.scene.children) A.heroWeap[n.name] = n; // (the dark knight's greatsword, Crimson Oathblade)
+    else if (kind === 'dk') { heroFists(g.scene, DK_PALM); A.dk = { palm: palmsOf(g.scene, DK_PALM), scene: g.scene, own: Object.fromEntries(g.animations.map(c => [c.name, c])) }; } // 黑骑士: the greatsword knight's own model and motions
     else if (kind === 'zy') { const pl = zyPalms(g.scene); heroFists(g.scene, ZY_PALM); A.zy = { palm: pl, scene: g.scene, own: Object.fromEntries(g.animations.map(c => [c.name, c])) }; } // 赵云: the spear style's own model and motions
     else for (const n of g.scene.children) A.props[n.name] = n;
     onProgress(++done / jobs.length);
@@ -85,9 +87,9 @@ const findBone = (root, name) => root.getObjectByName(name) || root.getObjectByN
 export const ZY_ALIAS = { Stand: 'ZY_SP_Idle', Walk_GS: 'ZY_Spear_Walk', Rise: 'ZY_Axe_Stance' }; // (Rise: his own, kneeling to standing with the spear grounded; Stand: the Unreal pack's spear guard)
 export const ZY_FIGHT_WALK = 'ZY_SP_Walk', ZY_FIGHT_WALK_REF = 1.31; // walking into a fight: the Unreal pack's spear walk (one cycle of it), its stride speed (model m/s)
 export const ZY_WALK_REF = 1.53; // his walk's stride speed at time scale 1, in his model's metres a second (the planted foot's travel)
-let ZYR = null;
-function zyRig() {
-  if (ZYR) return ZYR; const S = A.hero.scene, Z = A.zy.scene, Q = THREE.Quaternion, V = THREE.Vector3; S.updateMatrixWorld(true); Z.updateMatrixWorld(true);
+// (the same for the dark knight: ownRig / ownClip take the model the clips go to — A.zy or A.dk)
+function ownRig(O) {
+  if (O.rig) return O.rig; const S = A.hero.scene, Z = O.scene, Q = THREE.Quaternion, V = THREE.Vector3; S.updateMatrixWorld(true); Z.updateMatrixWorld(true);
   const mx = o => o.isBone && o.name.startsWith('mixamorig'); // (the body: the rigs' own helper bones share names but not places)
   const sB = new Map(), zOrder = []; S.traverse(o => { if (mx(o)) sB.set(o.name, o); }); Z.traverse(o => { if (mx(o)) zOrder.push(o); }); // (parents first)
   const sOrder = []; S.traverse(o => { if (mx(o)) sOrder.push(o); });
@@ -95,11 +97,11 @@ function zyRig() {
   for (const b of zOrder) { RZ[b.name] = wq(b); const s = sB.get(b.name); if (s) RS[b.name] = wq(s); }
   const sH = sB.get('mixamorigHips'), zH = zOrder.find(b => b.name === 'mixamorigHips'), ground = sc => { const b = new THREE.Box3().setFromObject(sc); return b.min.y; };
   const k = (zH.getWorldPosition(new V()).y - ground(Z)) / (sH.getWorldPosition(new V()).y - ground(S));
-  return (ZYR = { sOrder, zOrder, RS, RZ, sH, zH, k, sHw: sH.getWorldPosition(new V()), zHw: zH.getWorldPosition(new V()), sPQ: wq(sH.parent), zPQ: wq(zH.parent),
+  return (O.rig = { sOrder, zOrder, RS, RZ, sH, zH, k, sHw: sH.getWorldPosition(new V()), zHw: zH.getWorldPosition(new V()), sPQ: wq(sH.parent), zPQ: wq(zH.parent),
     sPM: sH.parent.matrixWorld.clone(), zPMi: zH.parent.matrixWorld.clone().invert() });
 }
-function zyClip(c) {
-  const R = zyRig(), Q = THREE.Quaternion, V = THREE.Vector3, tr = {}; let T = new Set();
+function ownClip(c, O) {
+  const R = ownRig(O), Q = THREE.Quaternion, V = THREE.Vector3, tr = {}; let T = new Set();
   for (const t of c.tracks) { const [bn, prop] = t.name.split('.'); (tr[bn] = tr[bn] || {})[prop] = t; for (const x of t.times) T.add(x); }
   T = [...T].sort((a, b) => a - b);
   const ip = {}; for (const bn in tr) for (const p in tr[bn]) ip[bn + '.' + p] = tr[bn][p].createInterpolant(new Float32Array(p === 'quaternion' ? 4 : 3));
@@ -120,13 +122,14 @@ function zyClip(c) {
 }
 const ZYC = {};
 export const zyClips = new Proxy(ZYC, { get(t, k) { if (typeof k !== 'string') return undefined;
-  if (!(k in t)) { const own = A.zy && A.zy.own, c = A.heroClips[k]; t[k] = (own && own[ZY_ALIAS[k] || k]) || (c && A.zy ? zyClip(c) : undefined); } return t[k]; } });
+  if (!(k in t)) { const own = A.zy && A.zy.own, c = A.heroClips[k]; t[k] = (own && own[ZY_ALIAS[k] || k]) || (c && A.zy ? ownClip(c, A.zy) : undefined); } return t[k]; } });
 // his palms in the rest (A-)pose, world: the thinnest way across the hand's skinned vertices, toward his body and down (tools/zy-palm.mjs;
 // Meshy's A-pose holds them in, down and back). The fingers curl toward them (heroFists), and gripHand turns the palm by them
 export const ZY_PALM = { Left: [-0.823, -0.453, -0.342], Right: [0.835, -0.451, -0.316] };
-function zyPalms(scene) { scene.updateMatrixWorld(true); const out = {}; // (each in its hand bone's own frame: carried along however the hand turns)
-  for (const S of ['Left', 'Right']) { const h = findBone(scene, `mixamorig:${S}Hand`); if (h) out[S[0]] = new THREE.Vector3(...ZY_PALM[S]).normalize().applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion()).invert()); }
+function palmsOf(scene, PALM) { scene.updateMatrixWorld(true); const out = {}; // (each in its hand bone's own frame: carried along however the hand turns)
+  for (const S of ['Left', 'Right']) { const h = findBone(scene, `mixamorig:${S}Hand`); if (h) out[S[0]] = new THREE.Vector3(...PALM[S]).normalize().applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion()).invert()); }
   return out; }
+const zyPalms = scene => palmsOf(scene, ZY_PALM);
 // a weapon in his fist: the grip in the middle of the curled fingers (as the Sentinel's). The spear lies along a line fitted on the clips,
 // from the right fist toward the left one, in the right hand's frame — two lines, as his hands hold it two ways: on his own motions (the
 // spear stance: the left fist leads, the point goes on past it) and on the Sentinel's two-handed clips moved over to him (the left fist
@@ -155,6 +158,33 @@ function zyLine(k) {
 export function zyPart(name, part) { const key = name + '@' + part; if (ZYC[key]) return key; const c = zyClips[name]; if (!c) return name;
   ZYC[key] = new THREE.AnimationClip(key, c.duration, c.tracks.filter(t => /Hips|UpLeg|Leg|Foot|Toe/.test(t.name.split('.')[0]) === (part === 'lower'))); return key; }
 export const zyOwn = name => !!name && (name.startsWith('ZY_') || !!ZY_ALIAS[name]); // (a clip of his own is playing)
+
+// ---------- 黑骑士 (the dark knight: the Crimson Oathblade's style, DK): his own model — Crimson Vanguard, Meshy 7.5 from a GPT sheet,
+// rigged and animated in Meshy (tools/dk-fix-rig.mjs, then tools/build-hero.mjs) — fighting on the Unreal pack's greatsword clips
+// (DK_UE_*, moved onto him by tools/bl_dk_ue.py, their root motion in src/dkroot.js) and a few of Meshy's (DK_*: his rise, his death, the
+// charged slam). Red LED lines on his breastplate's rune, behind his visor and along the sword (an emissive mask: tools/dk-glow.py).
+// The Sentinel's clip names he is asked for stand for his own (DK_ALIAS); any other is moved over from the Sentinel's as for Zhao Yun.
+export const DK_ALIAS = { Stand: 'DK_UE_Idle', Walk_DK: 'DK_UE_Walk', Walk_GS: 'DK_UE_Walk', Walk_SNS: 'DK_UE_Walk', Run_DK: 'DK_UE_Run', Rise: 'DK_Arise',
+  Dead: 'DK_Fall_Dead_from_Abdominal_Injury', GS_Death: 'DK_Fall_Dead_from_Abdominal_Injury', GS_Hit: 'DK_UE_Hit', DodgeB: 'DK_UE_JumpBack' };
+// his walk's stride speed at time scale 1, in his model's metres a second (the Unreal walk's cycle: the planted foot's travel)
+export const DK_WALK_REF = 0.9;
+export const DK_C = 0xff2a1a, DK_TRAIL = 0xff4a32; // his light (the LED red) and his swings' trail
+const DKC = {};
+export const dkClips = new Proxy(DKC, { get(t, k) { if (typeof k !== 'string') return undefined;
+  if (!(k in t)) { const own = A.dk && A.dk.own, c = A.heroClips[k]; t[k] = (own && own[DK_ALIAS[k] || k]) || (c && A.dk ? ownClip(c, A.dk) : undefined); } return t[k]; } });
+// his palms in the rest (A-)pose, world (tools/zy-palm.mjs on him: the thinnest way across each gauntlet, toward the body)
+export const DK_PALM = { Left: [-0.928, -0.189, -0.322], Right: [0.904, -0.211, -0.372] };
+// the sword in his right hand as Unreal held it (tools/bl_dk_ue.py: the mean over every frame of the clips he uses), in a frame of the hand
+// made from three points — x: wrist to middle knuckle, y: toward the thumb's root (square to x), z = x × y: where its grip is (in
+// wrist-to-knuckle lengths from the wrist) and its turn (its blade along its +y, its width along +x)
+const DK_SWORD = { off: [0.4194, -0.0117, -0.3294], q: [0.1628, 0.9373, 0.3079, 0.0133] };
+function dkGrip(model, name, u, outline, it) {
+  const src = A.heroWeap[name], hand = findBone(model, 'mixamorig:RightHand'), mid = findBone(model, 'mixamorig:RightHandMiddle1'), th = findBone(model, 'mixamorig:RightHandThumb1');
+  if (!src || !hand || !mid || !th) return null; model.updateMatrixWorld(true);
+  const V = THREE.Vector3, Q = THREE.Quaternion, S = globalThis.__dkSword || DK_SWORD, wr = hand.getWorldPosition(new V()), ax = mid.getWorldPosition(new V()).sub(wr), L = ax.length(); ax.normalize();
+  const ky = th.getWorldPosition(new V()).sub(wr); ky.addScaledVector(ax, -ky.dot(ax)).normalize(); const F = new Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(ax, ky, new V().crossVectors(ax, ky)));
+  return mountWeapon(hand, src, name, wr.add(new V(...S.off).multiplyScalar(L).applyQuaternion(F)), F.multiply(new Q(...S.q)), u, outline, it);
+}
 // the bow stands upright in his left fist while he shoots (the archer's aim, his own clip: world up, in the left hand's frame)
 export const ZY_BOW_CLIP = ['ZY_Archery_Shot_2', 0.5];
 let ZY_BOW = null;
@@ -215,11 +245,11 @@ const fistW = (bs, out) => { out.set(0, 0, 0); for (const b of bs) out.add(b.get
 // shaders compiled and his textures sent to the GPU — the first time he appeared it took the best part of a second (a new shader, seven
 // textures to decode and upload), the game stood still
 export function prewarmHero(renderer, scene, camera) {
-  if (!A.zy || !A.hero) return; const m = makeHeroMesh({ hero: true, wset: 'SPR' }); if (m.weap.bowL) m.weap.bowL.visible = true;
+  if (!A.hero) return; for (const ws of [A.zy && 'SPR', A.dk && 'DK'].filter(Boolean)) { const m = makeHeroMesh({ hero: true, wset: ws }); if (m.weap.bowL) m.weap.bowL.visible = true; // (and the dark knight: his LED shader, his textures)
   m.root.position.set(0, -50, 0); scene.add(m.root); m.root.updateMatrixWorld(true);
   try { renderer.compile(scene, camera); const seen = new Set();
     m.root.traverse(o => { if (!o.material) return; for (const v of Object.values(o.material.uniforms || {})) if (v && v.value && v.value.isTexture && !seen.has(v.value)) { seen.add(v.value); renderer.initTexture(v.value); } });
-  } finally { scene.remove(m.root); m.mixer.uncacheRoot(m.model); }
+  } finally { scene.remove(m.root); m.mixer.uncacheRoot(m.model); } }
 }
 
 // ---------- props: a model's meshes baked into one float geometry (for instancing / static placement) ----------
@@ -247,7 +277,7 @@ export function bakeProp(root, hook) {
 }
 // the 魂契 skeleton's weapons as props (loot on the ground, bag icons): baked from the hero weapon pack, sized so that at the props' usual
 // 0.5 scale they lie at their real length; HW_GEO keeps the unscaled bake for the quality aura in its hand
-const HW_GEO = {}, HW_LEN = { greatsword: 3.4, sword: 2.2, mace: 2.0, shield: 1.7, spear: 4.4, bow: 2.6 };
+const HW_GEO = {}, HW_LEN = { greatsword: 3.4, sword: 2.2, mace: 2.0, shield: 1.7, spear: 4.4, bow: 2.6, oathblade: 4.0 };
 export const hwGeo = name => HW_GEO[name] || (A.heroWeap[name] ? (HW_GEO[name] = bakeProp(A.heroWeap[name])) : null);
 for (const n of Object.keys(HW_LEN)) CUSTOM_PROPS['hw_' + n] = () => { const b = hwGeo(n); if (!b) return null; const h = b.box.max.y - b.box.min.y, geo = b.geo.clone().scale(HW_LEN[n] / h, HW_LEN[n] / h, HW_LEN[n] / h);
   geo.computeBoundingBox(); geo.computeBoundingSphere(); return { geo, map: b.map, box: geo.boundingBox }; };
@@ -426,11 +456,14 @@ export const HERO_SETS = {
   // the spear (长枪): the skeleton becomes 赵云 — his own model (model: 'zy') on the two-handed clips, the calm walk with the spear carried
   // upright; his bow slung across his back (back)
   SPR: { r: 'spear', atk: ['SNS_Lunge', 'GS_Atk2', 'SNS_Lunge', 'GS_Atk3'], clips: 'GS', walk: 'Walk_GS', model: 'zy', back: 'bow', hip: 'quiver' }, // (a thrust every other blow)
+  // the Crimson Oathblade (黑骑士): the skeleton becomes the dark knight — his own model (model: 'dk') and the Unreal greatsword clips
+  DK: { r: 'oathblade', atk: ['DK_UE_VSlash'], clips: 'DK', walk: 'Walk_DK', model: 'dk' },
 };
 // the holy light (圣骑士): its colour, the white-hot of it, and the gold of a swing's trail
 export const HOLY_C = 0xffcf66, HOLY_HOT = 0xfff4d6, HOLY_TRAIL = 0xffe08a, HOLY_AURA_R = 7; // (the reach of its Aura of Light at 25 Fury: holy.js)
 export function heroClip(n, set) {
-  if (n.startsWith('ZY_')) return n; // (Zhao Yun's own, asked for by name)
+  if (n.startsWith('ZY_') || n.startsWith('DK_')) return n; // (Zhao Yun's own, the dark knight's own: asked for by name)
+  if (set === 'DK' && DK_ALIAS[n]) return n; // (the dark knight: his own for the Sentinel's names)
   const C = A.heroClips, p = set ? set + '_' : '#', pick = (...ks) => ks.find(k => C[k]) || null;
   if (C[p + n]) return p + n; if (C[n]) return n;
   if (/Death|Die/.test(n)) return pick(p + 'Death', 'Dead');
@@ -473,13 +506,14 @@ function heroFists(scene, palms) { // (palms: each hand's palm in the rest pose,
   return names;
 }
 function makeHeroMesh(o) {
-  const set = HERO_SETS[o.wset], holy = !!(set && set.holy), zy = !!(set && set.model === 'zy' && A.zy), plume = !zy && !!A.heroPlume;
-  const model = skClone(zy ? A.zy.scene : A.hero.scene), u = charUniforms(o), adds = []; let mat = null;
+  const set = HERO_SETS[o.wset], holy = !!(set && set.holy), zy = !!(set && set.model === 'zy' && A.zy), dk = !!(set && set.model === 'dk' && A.dk), plume = !zy && !dk && !!A.heroPlume;
+  const model = skClone(zy ? A.zy.scene : dk ? A.dk.scene : A.hero.scene), u = charUniforms(o), adds = []; let mat = null;
   u.uPl = { value: new THREE.Vector4(0, 0, 0, 0) }; u.uPlFx = { value: new THREE.Vector4(0, 0, 0, globalThis.__plumeDbg ? 1 : 0) };
-  u.uLook = { value: zy ? new THREE.Vector3(0.9, 0, 1) : new THREE.Vector3(1.3, 1, 0) }; // (Zhao Yun: his own albedo as Meshy made it, no eye glow in his blue cloth, polished silver)
+  u.uLook = { value: zy ? new THREE.Vector3(0.9, 0, 1) : dk ? new THREE.Vector3(0.85, 0, 0.3) : new THREE.Vector3(1.3, 1, 0) }; // (Zhao Yun: his own albedo as Meshy made it, no eye glow in his blue cloth, polished silver; the dark knight: his dark steel a little polished)
+  if (dk) u.uEmC = { value: new THREE.Vector4(1.0, 0.07, 0.04, 1.0) }; // (his LED lines: their red, and their strength — breathing, flaring with his skills: dkLed)
   u.uSoul = { value: new THREE.Vector4(0, 0, 0, 0) }; u.uSoulC = { value: new THREE.Color(holy ? HOLY_C : SOUL_C) }; u.uHoly = { value: holy ? 1 : 0 };
   model.traverse(obj => { if (!obj.isMesh) return; const sm = obj.material;
-    mat = mat || realMat({ u, map: sm.map, nmap: sm.normalMap, mr: sm.roughnessMap || sm.metalnessMap, plume });
+    mat = mat || realMat({ u, map: sm.map, nmap: sm.normalMap, mr: sm.roughnessMap || sm.metalnessMap, plume, em: dk ? sm.emissiveMap : null });
     obj.material = mat; obj.frustumCulled = false;
     if (obj.isSkinnedMesh) { const ol = new THREE.SkinnedMesh(obj.geometry, outlineMat(o.outline ?? 0x0c080c, 0.012, u.uFade)); ol.bind(obj.skeleton, obj.bindMatrix); ol.frustumCulled = false; adds.push([obj.parent, ol]); } });
   for (const [p, ol] of adds) p.add(ol);
@@ -487,11 +521,11 @@ function makeHeroMesh(o) {
   model.scale.setScalar(HERO_H / h * (o.scale ?? 1));
   // the soul fire in its eye sockets, as a glow that carries across the room (hung on the head bone so it follows the animation)
   const glows = [], head = findBone(model, 'mixamorig:Head');
-  if (head && !zy) { model.updateMatrixWorld(true); const hp = head.getWorldPosition(new THREE.Vector3()), ws = head.getWorldScale(new THREE.Vector3()).x || 1; // (not Zhao Yun: a man's eyes)
+  if (head && !zy && !dk) { model.updateMatrixWorld(true); const hp = head.getWorldPosition(new THREE.Vector3()), ws = head.getWorldScale(new THREE.Vector3()).x || 1; // (not Zhao Yun: a man's eyes)
     const g = glowSprite(holy ? HOLY_C : SOUL_C, 0.42 / ws, 0.75); g.position.copy(head.worldToLocal(hp.add(new THREE.Vector3(0, 0.09 * HERO_H / 1.85, 0.1 * HERO_H / 1.85)))); head.add(g); glows.push(g); }
   const weap = {};
   const gear = o.gear; // (its own gear: no shield in the slot, none on the arm; the weapon glows in its quality colour)
-  if (set) for (const side of ['r', 'l']) if (set[side] && !(side === 'l' && gear && !gear.a)) weap[side] = (zy ? zyGrip : heroGrip)(model, side, set[side], u, o.outline, gear && gear[side === 'r' ? 'w' : 'a']);
+  if (set) for (const side of ['r', 'l']) if (set[side] && !(side === 'l' && gear && !gear.a)) weap[side] = dk ? dkGrip(model, set[side], u, o.outline, gear && gear.w) : (zy ? zyGrip : heroGrip)(model, side, set[side], u, o.outline, gear && gear[side === 'r' ? 'w' : 'a']);
   if (zy && set.back) { weap.back = zyBack(model, set.back, u, o.outline); weap.bowL = zyGrip(model, 'l', set.back, u, o.outline, null); if (weap.bowL) weap.bowL.visible = false; } // (the bow: on his back, in his left hand only to shoot)
   if (zy && set.hip) weap.hip = zyHip(model, set.hip, u, o.outline); // (his quiver on his right hip)
   const fists = zy ? { R: fistBones(model, 'Right'), L: fistBones(model, 'Left') } : null;
@@ -501,11 +535,11 @@ function makeHeroMesh(o) {
   if (head && plume) { for (const p of A.heroPlume.pts) { const d = new THREE.Object3D(); d.position.copy(p); head.add(d); plumePts.push(d); }
     // a halo over the crest for the fiery tiers (reads from the game camera, where the crest itself is small)
     const ws = head.getWorldScale(new THREE.Vector3()).x || 1; plumeGlow = glowSprite(0xffffff, 0.9 / ws, 0); plumeGlow.position.copy(A.heroPlume.c); plumeGlow.visible = false; head.add(plumeGlow); }
-  const blade = weap.r && weap.r.userData.edge ? { a: weap.r.userData.edge[0], b: weap.r.userData.edge[1], col: holy ? HOLY_TRAIL : PLUME_TIERS[0].trail } : null;
+  const blade = weap.r && weap.r.userData.edge ? { a: weap.r.userData.edge[0], b: weap.r.userData.edge[1], col: holy ? HOLY_TRAIL : dk ? DK_TRAIL : PLUME_TIERS[0].trail } : null;
   const root = new THREE.Group(); root.add(model);
-  const sg = soulGlow(model, root, head, holy ? HOLY_C : SOUL_C), hl = holy ? holyLight(model, root, head) : null;
+  const sg = soulGlow(model, root, head, holy ? HOLY_C : dk ? DK_C : SOUL_C), hl = holy ? holyLight(model, root, head) : null; // (the dark knight's soul light: his LED red)
   return { root, model, pivot: model, mixer: new THREE.AnimationMixer(model), actions: {}, cur: null, curName: '', mat: { uniforms: u }, out: { material: { uniforms: { uFade: u.uFade } } }, u,
-    tips: [], glows, plumeGlow, soul: null, gun: null, muz: null, drill: null, rod: null, blade, aura: null, elem: null, elems: [], hero: true, zy, fists, grip, clips: zy ? zyClips : A.heroClips, wset: set ? set.clips || o.wset : null, style: set ? o.wset : null, walk: set ? set.walk || 'Walk_' + (set.clips || o.wset) : 'Walk_SNS', holy, atk: set ? set.atk : ['Attack'], atkI: 0, weap, plumePts, sg, hl };
+    tips: [], glows, plumeGlow, soul: null, gun: null, muz: null, drill: null, rod: null, blade, aura: null, elem: null, elems: [], hero: true, zy, dk, fists, grip, clips: zy ? zyClips : dk ? dkClips : A.heroClips, wset: set ? set.clips || o.wset : null, style: set ? o.wset : null, walk: set ? set.walk || 'Walk_' + (set.clips || o.wset) : 'Walk_SNS', holy, atk: set ? set.atk : ['Attack'], atkI: 0, weap, plumePts, sg, hl };
 }
 // the dazed stand (Mixamo Idle) holds the arms close against the body: a sturdier stance, elbows out and forearms leaning slightly back
 // in (upper arm ~26 deg off vertical, forearm leaning a few degrees out). Turns about the facing axis, in world space so every key gets the same
@@ -531,7 +565,7 @@ function spreadArms(scene, clip, armDeg, foreDeg) {
 // put a weapon in a fist. Worked out on the rest pose (A-pose, palms forward, fingers already curled): the grip runs across the
 // knuckles through the middle of the curled fingers, the blade comes out on the thumb side, its edges line up with the fingers.
 // The shield is strapped to the forearm instead (see below). Lengths are world sizes.
-const WEAP_FIT = { sword: { len: 1.15, back: 0 }, greatsword: { len: 1.75, back: 0 }, shield: { len: 0.95, back: 0.12, at: 0.55 }, axe: { len: 1.05, back: 0 }, spear: { len: 2.6, back: 0 }, mace: { len: 1.0, back: 0 }, bow: { len: 1.35, back: 0 }, quiver: { len: 0.8, back: 0 } };
+const WEAP_FIT = { sword: { len: 1.15, back: 0 }, greatsword: { len: 1.75, back: 0 }, oathblade: { len: 2.2, back: 0 }, shield: { len: 0.95, back: 0.12, at: 0.55 }, axe: { len: 1.05, back: 0 }, spear: { len: 2.6, back: 0 }, mace: { len: 1.0, back: 0 }, bow: { len: 1.35, back: 0 }, quiver: { len: 0.8, back: 0 } };
 const MAT_W = new Map();
 const GRIP_F = [0.565, 0.82, -0.092]; // blade direction in the grip frame (fingers, thumb side, palm); fitted on the two-handed clips (tests: globalThis.__gripF)
 function heroGrip(model, side, name, u, outline, it) {
@@ -569,7 +603,7 @@ function mountWeapon(bone, src, name, at, W, u, outline, it) {
   const g = new THREE.Group();
   let sm = null; src.traverse(o => { if (o.isMesh && !sm) sm = o.material; }); // (one material per unit and texture: Zhao Yun's spear and bow differ)
   let mm = MAT_W.get(u); if (!mm) MAT_W.set(u, mm = new Map()); let mat = mm.get(sm.map);
-  if (!mat) { mat = realMat({ u, map: sm.map, nmap: sm.normalMap, mr: sm.roughnessMap || sm.metalnessMap }); mm.set(sm.map, mat); }
+  if (!mat) { mat = realMat({ u, map: sm.map, nmap: sm.normalMap, mr: sm.roughnessMap || sm.metalnessMap, em: sm.emissiveMap }); mm.set(sm.map, mat); } // (em: the dark knight's sword's LED lines)
   // a clone keeps the node transforms (the quantized meshes carry their de-quantization offset/scale there)
   const w = src.clone(true); w.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(w), meshes = [];
   w.traverse(o => { if (o.isMesh) meshes.push(o); });
@@ -716,7 +750,7 @@ function plumeTick(u, dt, emit) {
   const m = u.mesh, uf = m.u && m.u.uPlFx; if (!uf) return; uf.value.x += dt;
   const tier = Math.min(PLUME_TIERS.length - 1, plumeTier(globalThis.__plumeL ?? u.fury ?? 0)), T = m.holy && !tier ? HOLY_PLUME : PLUME_TIERS[tier]; // u.fury: its 战魂 stacks (pact.js)
   if (m.plumeT !== tier) { const up = m.plumeT != null && tier > m.plumeT; m.plumeT = tier; _pc.setHex(T.c); m.u.uPl.value.set(_pc.r, _pc.g, _pc.b, T.a); uf.value.y = T.glow; uf.value.z = T.flame;
-    if (m.blade) m.blade.col = m.holy && !tier ? HOLY_TRAIL : T.trail; if (m.plumeGlow) { m.plumeGlow.visible = T.halo > 0; m.plumeGlow.material.color.setHex(T.c); }
+    if (m.blade) m.blade.col = m.dk ? DK_TRAIL : m.holy && !tier ? HOLY_TRAIL : T.trail; if (m.plumeGlow) { m.plumeGlow.visible = T.halo > 0; m.plumeGlow.material.color.setHex(T.c); }
     if (up && emit) for (const d of m.plumePts) { d.getWorldPosition(_p); for (let k = 0; k < 4; k++) emit(_p.x, _p.y, _p.z, { col: T.c, spd: 1.2, up: 1.6, grav: -0.5, life: 0.9, size: 0.2, spread: 0.1 }); } }
   if (m.plumeGlow && T.halo) { const t = uf.value.x, f = 0.82 + 0.1 * Math.sin(t * 3.1) + (tier >= 4 ? 0.08 * Math.sin(t * 17.3) * Math.sin(t * 7.7) : 0); // breathing, the fire flickers
     m.plumeGlow.material.opacity = T.halo * f * m.u.uFade.value; m.plumeGlow.scale.setScalar(m.plumeGlow.userData.s0 ??= m.plumeGlow.scale.x); m.plumeGlow.scale.multiplyScalar((0.7 + 0.5 * T.halo) * f); }
@@ -748,8 +782,11 @@ function gearTick(u, dt, emit) {
       if (e) { e[0].getWorldPosition(_ga); e[1].getWorldPosition(_gb); _ga.lerp(_gb, Math.random()); } else { g.getWorldPosition(_ga); _ga.x += (Math.random() - 0.5) * 0.4; _ga.y += (Math.random() - 0.3) * 0.5; _ga.z += (Math.random() - 0.5) * 0.4; }
       emit(_ga.x, _ga.y, _ga.z, q >= 4 && Math.random() < 0.5 ? { col: 0xff3010, spd: 0.2, up: 1.1, grav: -1.2, life: 0.45, size: 0.22, spread: 0.04 } : { col, spd: 0.25, up: 0.6, grav: -0.5, life: 0.6, size: 0.1 + 0.02 * q, spread: 0.04 }); } }
 }
+// the dark knight's LED lines: a slow breath; a flare (u.mesh.ledK, set by his skills, pactskills.js) that dies away; dark when he falls
+function dkLed(u, dt) { const m = u.mesh, E = m.dk && m.u.uEmC; if (!E) return; m.ledT = (m.ledT || 0) + dt; m.ledK = Math.max(0, (m.ledK || 0) - dt * (m.ledDecay || 1.6));
+  E.value.w = u.dead ? Math.max(0, E.value.w - dt * 0.8) : 0.92 + 0.08 * Math.sin(m.ledT * 2.1) + m.ledK; }
 export function heroWeaponPose(u, dt, emit) {
-  plumeTick(u, dt, emit); soulTick(u, dt, emit); holyTick(u, dt, emit); gearTick(u, dt, emit);
+  plumeTick(u, dt, emit); soulTick(u, dt, emit); holyTick(u, dt, emit); gearTick(u, dt, emit); dkLed(u, dt);
   const m = u.mesh, sh = m.weap && m.weap.l; if (sh && sh.userData.q0) shieldHang(sh, dt);
   if (m.zy && m.weap && m.weap.bowL && m.weap.bowL.visible && !globalThis.__noBowFit) zyBow(m);
   const g = m.weap && m.weap.r; if (!g || !g.userData.q0) return;

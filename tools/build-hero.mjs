@@ -19,6 +19,7 @@ const root = doc.getRoot();
 const slot = {};
 for (const m of root.listMaterials()) { const b = m.getBaseColorTexture(), n = m.getNormalTexture(), r = m.getMetallicRoughnessTexture();
   if (b) slot[b.getName() || b.getURI()] = 1024; if (n) slot[n.getName() || n.getURI()] = 1024; if (r) slot[r.getName() || r.getURI()] = 512; }
+// (an emissive mask — the dark knight's LED lines — goes through as the others do, at 1024)
 const body = n => n.startsWith('mixamorig:') && !/Hand./.test(n) && !n.endsWith('_End');
 for (const a of root.listAnimations()) for (const c of a.listChannels()) {
   const n = c.getTargetNode().getName(), p = c.getTargetPath();

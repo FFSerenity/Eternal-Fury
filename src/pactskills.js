@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { G } from './state.js';
 import { tr } from './i18n.js';
 import { C, PH, say, damage, hostilesOf, plated, shoot } from './units.js';
-import { A, play, heroPart, HOLY_C } from './assets.js';
+import { A, play, heroPart, HOLY_C, DK_C } from './assets.js';
 import { ZY_ROOT } from './zyroot.js';
+import { DK_ROOT } from './dkroot.js';
 import { ring, glowSprite } from './gfx.js';
 import { burst, shake, trail, slamMark } from './fx.js';
 import { S } from './audio.js';
@@ -18,6 +19,8 @@ export const SKILLS = [
     desc: tr('目标在 3.5–8 米外时突进：剑盾压低身形举盾冲撞，撞开路上的敌人，冲到面前一记盾击把目标击倒；大剑跃起跳劈，落地裂地范围伤害', 'Closes on a target 3.5–8 m away: sword & shield drives in low behind the shield, barging aside what is in the way, and ends with a shield bash that knocks the target down; the greatsword leaps and splits the ground where it lands'),
     pal: { name: tr('掷锤飞跃', 'Hammer Leap'), icon: '🔨', desc: tr('目标在 3.5–9 米外时，先把锤子掷过去：砸中眩晕 1.6 秒，锤子弹起悬在它头顶打转。随即纵身飞跃过去，半空中召回锤子高高举起，落地砸下爆出一圈圣光，2.6 米内的敌人都被震开、短暂眩晕',
       'At a target 3.5–9 m away it first hurls its mace: the blow stuns for 1.6 s and the mace bounces up to hang over it, turning. Then it leaps after it, calls the mace back into its raised hand at the top of the leap, and comes down in a burst of light that throws back and briefly stuns everything within 2.6 m') },
+    dk: { name: tr('赤轮斩', 'Crimson Wheel'), icon: '🌑', desc: tr('目标在 3.5–9 米外时，巨剑竖着抡起车轮般前滚劈砍：一路碾过路上的敌人（掀开、短暂眩晕），冲到目标面前最后一记重劈砸地，前方扇形重击并眩晕。冲锋时身上的红光一路亮起',
+      'At a target 3.5–9 m away the great blade wheels end over end as he rolls forward: everything in the way is cut, thrown aside and briefly stunned, and he comes down on the target with a last cleave into the ground that strikes and stuns all before him. His red lines blaze as he goes') },
     spr: { name: tr('长坂冲阵', 'Changban Charge'), icon: '🐉', desc: tr('目标在 3.5–9 米外时三连突刺：第一段一路刺穿目标冲过去，第二、三段稍短，每段先转向能一口气穿过最多敌人的方向（没有更好的就折回再穿一次目标）。路上的敌人都被刺中、掀开并短暂眩晕，每段末尾再一记直刺',
       'At a target 3.5–9 m away: three dashing thrusts. The first runs straight through the target and on; the second and third are shorter, each turned first toward the line through the most of them (back through the target if nothing better). Everything in the way is run through, thrown aside and briefly stunned, and each dash ends in a thrust') } },
   { id: 'guard', at: 10, passive: true, icon: '🛡️', name: tr('格挡 / 招架', 'Block / Parry'),
@@ -25,28 +28,33 @@ export const SKILLS = [
       'Passive: sword & shield (with a shield on its arm) blocks 30% of blows from any side (−80% damage, arrows and fireballs stopped whole), the greatsword parries 25% of blows from the front (−60%); +1% chance per Fury stack past 10 (at most +20%); then it slips a counter in between its swings — sword & shield cuts down from behind the shield and the sword qi flies ~10 m straight (at the shooter, if it stopped a missile); the greatsword sweeps 180° and its qi fans out ~4.5 m'),
     pal: { name: tr('圣盾反弹', 'Holy Rebound'), desc: tr('被动：装着盾牌时，任何方向挨打 30% 几率格挡（伤害 −80%，箭和火球整个挡下）；战魂超过 10 层后每层再 +1% 几率（最多 +20%）。随即在普攻之间插入一次反击：不挥锤，圣盾一亮，圣光从身上弹出——贴身的敌人被震开，一道圣光直线飞出约 10 米（挡下的若是飞矢就直取放箭的人）',
       'Passive: with a shield on its arm it blocks 30% of blows from any side (−80% damage, arrows and fireballs stopped whole); +1% chance per Fury stack past 10 (at most +20%); then it slips a counter in between its swings — no swing: its shield flares and the light rebounds out of its body, throwing back whatever stands close, and a bolt of light flies ~10 m straight (at the shooter, if it stopped a missile)') },
+    dk: { name: tr('血誓招架', 'Oath Parry'), desc: tr('被动：正面挨打时 25% 几率用剑身招架（伤害 −60%）；战魂超过 10 层后每层再 +1% 几率（最多 +20%）。随即举剑一记重劈反击，红色剑气扇形扫出', 'Passive: 25% of blows from the front are parried on the flat of the blade (−60% damage); +1% chance per Fury stack past 10 (at most +20%). Then he answers with a heavy cleave, its red qi fanning out before him') },
     spr: { name: tr('招架', 'Parry'), desc: tr('被动：正面挨打时 30% 几率用枪杆招架（伤害 −60%）；战魂超过 10 层后每层再 +1% 几率（最多 +20%）。随即摘弓回射一箭，龙光箭沿直线飞出，射穿路上所有敌人', 'Passive: 30% of blows from the front are parried on the shaft (−60% damage); +1% chance per Fury stack past 10 (at most +20%). Then he takes up his bow and looses one arrow back, a dragon-lit shaft that runs straight on through everything in the line') } },
   { id: 'whirl', at: 15, cd: 10, icon: '🌀', name: tr('旋风斩', 'Whirlwind'),
     desc: tr('身边 2.5 米内有 3 个以上敌人时转身横扫，打两段，每段向四周甩出剑气（远处的敌人也会被剑气划伤）', 'With 3+ enemies within 2.5 m, spins and cuts everything around it, twice, flinging sword qi out in every direction (it cuts what it meets further out too)'),
     pal: { name: tr('祝福之锤', 'Blessed Hammers'), icon: '🔨', cd: 11, desc: tr('身边 3 米内有 2 个以上敌人时举锤祈祷，召出 3 把圣光之锤绕着自己飞转 6 秒，忽近忽远地扫过身边一大圈，碰到的敌人都会被砸（每把锤对同一个敌人半秒砸一次）。召出后卫士照常战斗',
       'With 2+ enemies within 3 m, it raises the mace in prayer and calls 3 hammers of light that wheel round it for 6 s, swinging in close and out wide; each strikes whatever it passes through (once every half second). It fights on while they fly') },
+    dk: { name: tr('猩红龙卷', 'Crimson Tornado'), icon: '🌀', desc: tr('身边 2.5 米内有 3 个以上敌人时，抡起巨剑连转几圈卷进敌群：每一圈都斩向四周并甩出红色剑气，一边转一边往前推进约 4 米', 'With 3+ enemies within 2.5 m he whirls the great blade round and round into them: each turn cuts all about him and flings red qi outward, as he drives some 4 m on') },
     spr: { name: tr('枪花', 'Spear Flower'), icon: '🌀', desc: tr('身边 2.5 米内有 3 个以上敌人时舞起枪花：边转边进两圈，每圈向四周甩出枪气；随即冲向下一群敌人一记直刺，最后再转向剩下的敌人横扫一枪——每一段都朝着不同的敌群',
       'With 3+ enemies within 2.5 m it whirls into them: two turns as it goes, each flinging its qi all round; then a dash at the next crowd and a thrust, and a last sweep at whatever is left — each part aimed at a different crowd') } },
   { id: 'sunder', at: 20, cd: 15, icon: '💥', name: tr('破军一击', 'Sundering Strike'),
     desc: tr('蓄力后挥出燃火的一击：剑盾怒吼爆气、直劈，火浪沿前方扇形扫出；大剑为剑注火横扫，三道火浪一圈比一圈远地向四周扩散；非精英敌人血量低于 25% 直接斩杀', 'Gathers itself, then a burning blow: sword & shield roars and cuts down, sending a wave of fire down a cone; the greatsword fills its blade with fire and sweeps, three rings of fire rolling out all round, each farther than the last; non-elite enemies left under 25% life are cut down'),
     pal: { name: tr('审判', 'Judgement'), icon: '✨', desc: tr('聚起圣光，锤子注满光芒后砸下：一道光柱从天而降，三圈圣光向外扩散。3.5 米内重击并眩晕 1.2 秒，外两圈（到约 7 米）也会被砸到、短暂眩晕；非精英敌人血量低于 25% 当场处决',
       'Gathers the light until the mace is full of it, then brings it down: a pillar of light crashes onto the spot and three rings of it race outward. Within 3.5 m a heavy blow and a 1.2 s stun; the outer rings (to ~7 m) strike and stun briefly too; non-elite enemies left under 25% life are put down') },
+    dk: { name: tr('断罪裂地', 'Ruinous Slam'), icon: '💥', desc: tr('双手举剑蓄力：胸前符文、头盔目缝和剑身的红光越来越亮，剑上燃起血色的火；随后全力砸地，裂地红光向四周炸开三圈。3.6 米内重击并眩晕 1 秒，外圈也会被波及；非精英敌人血量低于 25% 直接斩杀',
+      'Both hands on the hilt, he gathers himself: the rune on his chest, the slits of his visor and the blade burn brighter and brighter, blood-red fire climbing the steel; then he brings it down with all his weight and the ground bursts in three rings of red light. A heavy blow and a 1 s stun within 3.6 m, the outer rings catching more; non-elite enemies left under 25% life are cut down') },
     spr: { name: tr('百鸟朝凤', 'Hundred Birds'), icon: '🐦', desc: tr('4.5 米内有成群的敌人或强敌时，旋身飞踢：转身间枪尖聚起龙魂之光，每半圈都向四周斩出一记；随即突进一刺，五道龙光呈扇形向前直射约 9 米，刺穿路上所有敌人并击退；非精英敌人血量低于 25% 直接斩杀',
       'At a crowd or a hard foe within 4.5 m: a whirling tornado kick, dragon light gathering on the point as it turns, a cut all round each half turn; then a dashing thrust and five bolts of the light fanned out ahead about 9 m, running through and throwing back all in their way; non-elite enemies left under 25% life are cut down') } },
   { id: 'leech', at: 25, passive: true, icon: '🩸', name: tr('饮血', 'Life Steal'),
     desc: tr('被动：卫士造成的伤害有 10% 化为自身生命（普攻和技能都算；装备上的吸血另算，不用等到 25 层）', 'Passive: 10% of the damage the Sentinel deals heals it (swings and skills alike; life steal on gear adds to it, at any Fury)'),
     pal: { name: tr('圣光光环', 'Aura of Light'), icon: '🌟', desc: tr('被动：卫士身边 7 米是圣光光环（地上一圈金光）。卫士造成伤害的 10% 治疗光环里的每一个友军（召唤师和卫士自己都算）；光环里的友军披着一层圣光护盾，最多抵挡自身生命 20% 的伤害，2.5 秒没挨打就重新充起来，治疗溢出的部分也会充进护盾。装备上的吸血另算（只治疗卫士自己，不用等到 25 层）',
       'Passive: within 7 m of the Sentinel lies its Aura of Light (a ring of gold on the ground). 10% of the damage it deals heals every one of its side in the aura (the summoner and itself); each of them wears a shield of light that takes up to 20% of their own life in damage, fills again after 2.5 s untouched, and soaks up healing past full. Life steal on gear adds to it (healing the Sentinel only, at any Fury)') },
+    dk: { name: tr('嗜血之誓', 'Blood Oath'), desc: tr('被动：造成伤害的 10% 化为自身生命（同饮血）；每回一次血，身上的红光就亮一下', 'Passive: 10% of the damage he deals heals him (as Life Steal); his red lines flare each time it does') },
     spr: { name: tr('奔袭救主', 'To the Rescue'), icon: '🏇', desc: tr('被动：造成伤害的 10% 化为自身生命（同饮血）。召唤师生命一旦低于 40%，立刻锁住他的血量 3 秒；赵云闪身冲到召唤师身前挡住最近的敌人（离得远就化作龙光瞬移过去），举枪护主：这期间打向他的攻击全部挡下，随即一枪横扫，大角度扇形放出九道龙光。救主期间他造成伤害的 10% 同时治疗召唤师（最多回复召唤师 60% 生命）。冷却 40 秒',
       'Passive: 10% of the damage he deals heals him (as Life Steal). The moment the summoner falls under 40% life, his life is held for 3 s; Zhao Yun dashes to stand before him, facing the nearest foe (from far off he comes at once, in a flash of dragon light), spear raised: every blow on himself is turned aside, then a great sweep sends nine bolts of dragon light out in a wide fan. While it lasts, 10% of the damage he deals heals the summoner too (up to 60% of the summoner\'s life). 40 s cooldown') } },
 ];
 // a skill as the given style shows it (the paladin names and tells its own)
-export const skillView = (s, st) => (st === 'PAL' && s.pal ? { ...s, ...s.pal } : st === 'SPR' && s.spr ? { ...s, ...s.spr } : s);
+export const skillView = (s, st) => (st === 'PAL' && s.pal ? { ...s, ...s.pal } : st === 'SPR' && s.spr ? { ...s, ...s.spr } : st === 'DK' && s.dk ? { ...s, ...s.dk } : s);
 const SK = Object.fromEntries(SKILLS.map(s => [s.id, s]));
 const LEECH = 0.1;
 export const skillsAt = L => SKILLS.filter(s => L >= s.at);
@@ -109,6 +117,61 @@ MOVES.SPR = {
     hits: [0.65, 0.85, 1.25, 1.45, 1.65, 1.85].map(at => ({ at, ring: 2.8, mult: 0.55, knock: 1.2 })).concat([{ at: 2.55, line: 3.6, w: 0.8, mult: 1.6, knock: 3, stun: 0.4 }]),
     dragon: true, pal: DRAGON, col: 0x9fe4ff, mult: 3.0 },
   bow: { aim: 'ZY_Archery_Shot_2', clip: 'ZY_Archery_Shot_3', rel: 0.22, sp: 1.15, stop: 0.75, min: 6, max: 13, cd: 5, n: 3, draw: 0.45, gap: 0.3, mult: 1.2, pierce: 5, speed: 20 } }; // (Nov 27: 0.55 -> 1.2 and through: they killed nothing)
+// 黑骑士 (the Crimson Oathblade): the Unreal pack's greatsword clips (DK_UE_*, tools/bl_dk_ue.py) and Meshy's charged slam, run as Zhao
+// Yun's are (spStart / spTick: their own time, their own root motion from src/dkroot.js, `go` stretching a part's travel to the target),
+// with his own touches in dkTick: run (a dash that cuts through what is in its way), charge (his red lines and a red fire on the blade
+// gathering till the blow), slam (the blade into the ground: rings of red light, fissures, an execute). Times are clip seconds at
+// speed 1 (the blade's fastest moments in front of him, measured on the clips moved onto him); played PACE times as fast.
+export const BLOOD = [0xffd8cc, 0xff3a24, 0xb01008, 0xffffff]; // his fire on the blade: light, mid, dark, the white core
+MOVES.DK = {
+  pace: 1.2, atkSp: 1,
+  // his swings, in turn: the Vertical Slash (a step and an overhead cleave), Attack 2 Times A (a lunge and a rising cut, a second
+  // step and a cut across), Attack 3 Times C (three cuts, the last after a long step)
+  atk: [{ clip: 'DK_UE_VSlash', end: 2.25, hits: [{ at: 1.27, arc: 3.4, half: 0.9, mult: 1.35, knock: 3, stun: 0.25 }] },
+    { clip: 'DK_UE_Atk2A', end: 2.55, go: [[0, 1.25], [1.25, 3.7, 1]], hits: [{ at: 0.77, arc: 3.2, half: 1.4, mult: 1.0, knock: 2.4 }, { at: 1.63, arc: 3.0, half: 1.4, mult: 1.1, knock: 2.8 }] },
+    { clip: 'DK_UE_Atk3C', end: 3.4, go: [[0, 1.3], [1.3, 5.1, 1]], hits: [{ at: 0.83, arc: 3.0, half: 1.3, mult: 0.8, knock: 1.8 }, { at: 1.6, arc: 3.2, half: 1.4, mult: 0.9, knock: 2.2 }, { at: 2.67, arc: 3.2, half: 1.3, mult: 1.3, knock: 3, stun: 0.3 }] }],
+  // 赤轮斩: Spin Attack Vertical — a step, then the blade wheeling end over end as he rolls forward (1.25-2.1: the dash, stretched or cut
+  // to land on the target), the last cleave into the ground at 2.07
+  charge: { clip: 'DK_UE_SpinV', end: 3.0, max: 9, go: [[0, 1.25, 1], [1.25, 2.25], [2.25, 4.6, 1]], run: [1.25, 2.02, 0.9, 1.0, 0.5], charge: [0.1, 1.25, 1.6],
+    hits: [{ at: 2.07, arc: 3.4, half: 1.0, mult: 1.6, knock: 3.2, stun: 0.8 }], slam: { at: 2.07, ahead: 2.6, r: 2.6, rings: 1 } },
+  // 血誓招架: the parry (the Defend clip's guard), then the Vertical Slash's cleave from its height, its qi fanned wide
+  guard: { chance: 0.25, keep: 0.4, word: tr('招架', 'Parry'), pose: 'DK_UE_Defend', poseAt: 0.2, poseT: 0.2, clip: 'DK_UE_VSlash', at: 0.25, hit: 0.356, mult: 1.3, fan: true },
+  // 猩红龙卷: Tornado Attack — whirling turns as he drives some 4 m in, a cut all round at each turn
+  whirl: { clip: 'DK_UE_Tornado', end: 2.6, go: [[0, 2.0, 0.65], [2.0, 3.9, 1]], hits: [0.8, 1.15, 1.45, 1.85].map(at => ({ at, ring: 3.0, mult: 0.75, knock: 1.8 })), charge: [0, 0.6, 0.8] },
+  // 断罪裂地: Meshy's Charged Ground Slam — the blade raised two-handed and held (his lines and a blood-red fire gathering), brought down
+  // into the ground at 1.75: three rings of red light; the strongest blow he has, and it cuts down the weak
+  sunder: { clip: 'DK_Charged_Ground_Slam', sp: 0.85, end: 2.55, charge: [0.3, 1.65, 2.6], fire: true,
+    hits: [{ at: 1.75, ring: 3.6, mult: 3.2, knock: 3.5, stun: 1.0, exec: true }], slam: { at: 1.75, ahead: 1.6, r: 3.6, rings: 3, mult: 0.9 } },
+};
+// his own touches on a move each frame (see MOVES.DK): the gathering light, the dash cutting through, the slam
+function dkTick(u, sk, c0, c1, dt) {
+  const mv = sk.mv, m = u.mesh, t = sk.tgt && !sk.tgt.dead ? sk.tgt : null;
+  if (mv.charge) { const [a, b, top] = mv.charge, k = smooth(a, b, c1); if (c1 < b + 0.05) { m.ledK = Math.max(m.ledK || 0, top * k); m.ledDecay = 0.9; }
+    if (mv.fire && !sk.fire && c1 >= a) { sk.fire = bladeFire(u, BLOOD); S.ignite(); sk.fl = S.fireLoop(); if (m.blade) m.blade.col = 0xff2414; }
+    if (sk.fire && !sk.struck) { sk.fire.reach = 0.08 + 0.92 * k; sk.fire.power = 0.5 + 0.8 * k; } }
+  if (mv.run) { const [a, b, mult, side, stun] = mv.run;
+    if (c1 >= a && c1 < b) { const bd = bodyAt(u), fx = Math.sin(u.face), fz = Math.cos(u.face); if (!sk.rush) { sk.rush = true; S.rush((b - a) / sk.sp); }
+      for (const h of hostilesOf(u)) { if (h.dead || sk.runHit.has(h) || Math.hypot(h.x - bd.x, h.z - bd.z) > u.r + h.r + side) continue; sk.runHit.add(h);
+        const sd = Math.sign((h.x - bd.x) * fz - (h.z - bd.z) * fx) || 1; damage(u, h, u.dmg * mult * (sk.dmgK || 1) * (0.9 + Math.random() * 0.2), { knock: 0, melee: true, heavy: true, quiet: true });
+        h.kx += fz * sd * 3 + fx * 1.5; h.kz += -fx * sd * 3 + fz * 1.5; stunHit(h, stun); hitSound(u, false, plated(h)); C.parts.emit(h.x, 1.0, h.z, 8, { col: DK_C, spd: 2.4, up: 1, grav: 5, life: 0.3, size: 0.15 }); }
+      if (Math.random() < dt * 40) C.parts.emit(u.x, 0.1, u.z, 1, { col: 0xb8a890, spd: 0.8, up: 0.6, grav: 4, life: 0.5, size: 0.28 }); hitBoxes(u.x, u.z, 1.0); } }
+  if (mv.slam && !sk.slammed && c1 >= mv.slam.at) { sk.slammed = true; sk.struck = true; dkSlam(u, sk, mv.slam); m.ledK = Math.max(m.ledK || 0, 2.2); m.ledDecay = 1.2;
+    if (sk.fire) sk.fire.power = 1.5; if (sk.fl) { sk.fl.stop(0.5); sk.fl = null; } }
+  if (sk.struck && sk.fire) sk.fire.power = Math.max(0, sk.fire.power - dt * 2.5);
+}
+// the blade into the ground: red light bursts out in rings (each catching what the one before did not reach), the floor splits; the
+// executes (non-elites under 25%) on the blows marked exec
+function dkSlam(u, sk, o) {
+  const f = u.face, x = u.x + Math.sin(f) * o.ahead, z = u.z + Math.cos(f) * o.ahead, col = DK_C;
+  S.slam(); shake(o.rings > 1 ? 0.3 : 0.2, x, z); u.hitStop = 0.08; slamMark(x, z, o.r / 2, col, 3); burst(x, 0.4, z, col, o.rings > 1 ? 3 : 2.2); burst(x, 0.3, z, 0xffd8cc, 1.2);
+  shock(x, z, col, o.r, 0.45, 0.5); shock(x, z, 0x6a0a06, o.r * 1.5, 0.7, 0.3); qiWaves(x, z, col, 10, Math.random() * 6.3);
+  C.parts.emit(x, 0.2, z, 22, { col: 0x3a302a, spd: 4.5, up: 3.2, grav: 11, life: 0.75, size: 0.3, spread: 0.6 }); C.parts.emit(x, 0.3, z, 18, { col, spd: 3.4, up: 2.2, grav: 3, life: 0.6, size: 0.22 });
+  for (const h of hostilesOf(u)) if (!h.dead && sk.mv.hits.some(b => b.exec) && !h.champ && h.hp < h.maxHp * 0.25 && Math.hypot(h.x - x, h.z - z) < o.r + h.r) {
+    say(h.x, h.z, tr('斩杀', 'Cut down'), '#ff5a4a', 17, 2); damage(u, h, h.hp + 1, { quiet: true, noFx: true }); }
+  for (let i = 1; i < (o.rings || 1); i++) { const R = o.r * (1 + 0.5 * i); G.fx.push({ t: 0.18 * i, fn: () => { if (u.dead) return; shock(x, z, col, R, 0.5, 0.35); qiWaves(x, z, col, 10, Math.random() * 6.3); shake(0.12, x, z); S.boom();
+    for (const h of hostilesOf(u)) { const d = Math.hypot(h.x - x, h.z - z); if (h.dead || d <= R - o.r * 0.5 + h.r - 0.01 || d > R + h.r) continue;
+      damage(u, h, u.dmg * sk.mv.hits[0].mult * (o.mult || 0.5) * (sk.dmgK || 1) * (0.9 + Math.random() * 0.2), { knock: 2.5, fx: x, fz: z, heavy: true, quiet: true }); stunHit(h, 0.4); } } }); }
+}
 // (bow: the aim held, then Archery Shot 3 once per arrow — it opens at full draw and lets go at rel of its length, the string hand
 // snapping back; the last one plays on to stop, before its arms fall)
 const relT = (mv, sp) => mv.rel * clipDur(MOVES.SPR.bow.clip) / (sp || MOVES.SPR.bow.sp), bowOut = (m, on) => { if (!m.weap) return; if (m.weap.r) m.weap.r.visible = !on; if (m.weap.back) m.weap.back.visible = !on; if (m.weap.bowL) m.weap.bowL.visible = on; };
@@ -116,10 +179,12 @@ const WAVES = [{ at: 0.16, R: 7.6, life: 0.6, mult: 0.6 }, { at: 0.32, R: 9.8, l
 const CONE = { range: 5.5, half: 0.66 }, BOLT = { range: 10, speed: 16 }, FAN = 4.5;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const faceAt = (u, t, snap) => { if (!t) return; u.faceT = Math.atan2(t.x - u.x, t.z - u.z); if (snap) u.face = u.faceT; };
-const clipDur = n => (A.heroClips[n] ? A.heroClips[n].duration : A.zy && A.zy.own[n] ? A.zy.own[n].duration : 1); // (Zhao Yun's own clips too)
-const styleOf = u => { const w = u.entry && u.entry.wset; return w === 'GS' || w === 'PAL' || w === 'SPR' ? w : 'SNS'; };
+const clipDur = n => (A.heroClips[n] ? A.heroClips[n].duration : A.zy && A.zy.own[n] ? A.zy.own[n].duration : A.dk && A.dk.own[n] ? A.dk.own[n].duration : 1); // (Zhao Yun's and the dark knight's own clips too)
+const styleOf = u => { const w = u.entry && u.entry.wset; return w === 'GS' || w === 'PAL' || w === 'SPR' || w === 'DK' ? w : 'SNS'; };
+// the moves that run on their own clip's time and root motion (spStart / spTick): Zhao Yun's Unreal ones, all the dark knight's
+const SP_CLIP = /^(ZY_SP_|DK_)/;
 const colOf = u => (u.mesh.holy ? HOLY_C : u.mesh.blade ? u.mesh.blade.col : 0xbfe6ff); // (the paladin's skills: always the gold of its light)
-const hitSound = (u, cr, pl) => { const st = styleOf(u); if (st === 'PAL') S.bonk(cr, 1, pl); else S.blade(st === 'GS' || st === 'SPR', cr, pl); };
+const hitSound = (u, cr, pl) => { const st = styleOf(u); if (st === 'PAL') S.bonk(cr, 1, pl); else S.blade(st === 'GS' || st === 'SPR' || st === 'DK', cr, pl); };
 const stunHit = (h, t) => { if (h.dead || h.noStun) return; h.stun = Math.max(h.stun || 0, t); if (h.state === 'windup' || h.state === 'cast') h.state = 'idle'; };
 function shock(x, z, col, r, t = 0.5, w = 0.5) { const rg = ring(0.2, w, col, 0.9); rg.position.set(x, 0.05, z); C.scene.add(rg);
   G.fx.push({ clean: true, t, tick: k => { rg.scale.setScalar(1 + k * r * 2); rg.material.opacity = 0.9 * (1 - k); }, fn: () => C.scene.remove(rg) }); }
@@ -130,7 +195,7 @@ function start(u, id, t) {
   const st = styleOf(u), mv = MOVES[st][id]; u.skCD = u.skCD || {}; u.skCD[id] = G.t + (mv.cd || SK[id].cd);
   u.state = 'pskill'; u.st = 0; u.wantX = u.wantZ = 0; u.sk = { id, mv, st, t: 0, tgt: t, hits: 0 }; faceAt(u, t, true);
   if (SK[id]) say(u.x, u.z, skillView(SK[id], st).name, '#' + colOf(u).toString(16).padStart(6, '0'), 16, 2.2);
-  if (mv.clip && /^ZY_SP_/.test(mv.clip)) { spStart(u, u.sk); return true; } // (赵云: the Unreal moves, spTick)
+  if (mv.clip && SP_CLIP.test(mv.clip)) { spStart(u, u.sk); return true; } // (赵云 and the dark knight: the Unreal moves, spTick)
   if (id === 'charge' && mv.toss) { // the throw: the overhead swing, let go of at its forward point
     const L = clipDur(mv.tclip); play(u.mesh, mv.tclip, { once: true, restart: true, speed: mv.tsp, fade: 0.06, at: mv.tat }); u.sk.tRel = (mv.release - mv.tat) * L / mv.tsp; S.swoosh(true, u.sk.tRel - 0.02, 0.15); }
   else if (id === 'charge' && mv.lunge) { // 长坂冲阵: the slide attack, its travel by hand (lunge path set as it goes)
@@ -156,6 +221,7 @@ function end(u) { const sk = u.sk, m = u.mesh; if (sk && sk.upA && m.curU === sk
   if (sk && sk.fl) { sk.fl.stop(0.2); sk.fl = null; }
   if (sk && (sk.id === 'bow' || sk.bowOut)) bowOut(m, false); // (the spear back in his hands)
   if (sk && sk.fire) { sk.fire.stop(); if (m.blade && sk.col0 != null) m.blade.col = sk.col0; }
+  if (m.dk) m.ledDecay = 1.6;
   if (sk && sk.dashFx) sk.dashFx = null;
   u.state = 'idle'; u.sk = null; u.y = 0; u.cdT = Math.max(u.cdT, sk && sk.id === 'atk' ? 0.05 : 0.25); }
 
@@ -187,7 +253,7 @@ PH.skillTick = (u, dt) => {
   const sk = u.sk; if (!sk) { end(u); return; }
   sk.t += dt; u.wantX = u.wantZ = 0; const mv = sk.mv, t = sk.tgt && !sk.tgt.dead ? sk.tgt : null;
   if (sk.id === 'rescue') { rescueTick(u, dt); return; }
-  if (mv && mv.clip && /^ZY_SP_/.test(mv.clip)) { spTick(u, dt); return; }
+  if (sk.sp0) { spTick(u, dt); return; } // (started by spStart: not a counter, whose clip may be one of the same)
   if (sk.id === 'charge' && mv.toss) { // Hammer Leap: throw, leap after it, catch it at the top, come down in a burst of light
     const m = u.mesh;
     if (!sk.ham) { if (t) faceAt(u, t);
@@ -290,7 +356,7 @@ PH.skillTick = (u, dt) => {
 // taken in the root's own frame, is walked where he now faces (times k: a part's travel stretched or cut to where it should take him; a
 // wall stops it), and the root's turn turns him — so a turn of ours between a move's parts turns the rest of its path with him.
 const _r0 = [0, 0, 0], _r1 = [0, 0, 0], _hp = new THREE.Vector3();
-function rootAt(name, t, o) { const a = ZY_ROOT[name]; if (!a) { o[0] = o[1] = o[2] = 0; return o; } const n = a.length / 3, f = Math.max(0, Math.min(n - 1, t * 30)), i = Math.max(0, Math.min(n - 2, Math.floor(f))), k = f - i, j1 = Math.min(n - 1, i + 1);
+function rootAt(name, t, o) { const a = ZY_ROOT[name] || DK_ROOT[name]; if (!a) { o[0] = o[1] = o[2] = 0; return o; } const n = a.length / 3, f = Math.max(0, Math.min(n - 1, t * 30)), i = Math.max(0, Math.min(n - 2, Math.floor(f))), k = f - i, j1 = Math.min(n - 1, i + 1);
   for (let j = 0; j < 3; j++) o[j] = a[i * 3 + j] + (a[j1 * 3 + j] - a[i * 3 + j]) * k; return o; }
 const fwdAt = (name, t) => rootAt(name, t, [0, 0, 0])[0];
 const wrapA = a => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI, angTo = (u, t) => Math.atan2(t.x - u.x, t.z - u.z);
@@ -334,11 +400,13 @@ const zyK = u => (u.cd0 && u.cd ? u.cd0 / u.cd : 1);
 // the clip's own time (the action's, as the mixer has it: the pose on screen; a chill or a skipped far-off frame slows both alike)
 const clipT = (u, sk) => sk.act && u.mesh.cur === sk.act ? Math.max(sk.ct || 0, sk.act.time) : sk.t * sk.sp;
 function spStart(u, sk) {
-  const mv = sk.mv, m = u.mesh, t = sk.tgt; sk.sp = (sk.sp || mv.sp || 1) * (globalThis.__zyPace ?? MOVES.SPR.pace); sk.dmgK = sk.dmgK || zyK(u); sk.ct = 0; sk.hitI = 0; sk.f0 = u.face; sk.turn = []; sk.runHit = new Set();
+  const mv = sk.mv, m = u.mesh, t = sk.tgt, dk = sk.st === 'DK'; sk.sp0 = true;
+  sk.sp = (sk.sp || mv.sp || 1) * (dk ? globalThis.__dkPace ?? MOVES.DK.pace : globalThis.__zyPace ?? MOVES.SPR.pace); sk.dmgK = sk.dmgK || zyK(u); sk.ct = 0; sk.hitI = 0; sk.f0 = u.face; sk.turn = []; sk.runHit = new Set();
   sk.act = play(m, mv.clip, { once: true, restart: true, speed: sk.sp, fade: 0.08 }); trail(u, mv.end / sk.sp);
   for (const h of mv.hits) S.swoosh(true, Math.max(0, h.at / sk.sp - 0.03), 0.14);
-  if (mv.go && t) { const g = mv.go[0], run = fwdAt(mv.clip, g[1]) - fwdAt(mv.clip, g[0]); if (g[2] == null && run > 0.2) sk.kGo = Math.max(0.2, Math.min(1.15, (dist(u, t) - (u.r + t.r + 0.9)) / (run * m.model.scale.x))); }
+  if (mv.go && t) { const g = mv.go.find(g => g[2] == null) || mv.go[0], run = fwdAt(mv.clip, g[1]) - fwdAt(mv.clip, g[0]); if (g[2] == null && run > 0.2) sk.kGo = Math.max(0.2, Math.min(1.15, (dist(u, t) - (u.r + t.r + 0.9)) / (run * m.model.scale.x))); }
   if (mv.tri) { const D = Math.max(3, Math.min(mv.max, (t ? dist(u, t) : 4) + mv.past)); sk.D1 = D; sk.kSeg = [D / (mv.segs[0].run * m.model.scale.x)]; S.rush(0.3); }
+  if (dk) sk.col0 = m.blade && m.blade.col;
   if (mv.tornado) { sk.col0 = m.blade && m.blade.col; sk.fire = bladeFire(u, mv.pal); if (m.blade) m.blade.col = mv.col; sk.fire.reach = 0.1; sk.fire.power = 0.5; S.ignite(); }
 }
 // the travel stretch for the part of the move clip time c is in
@@ -386,17 +454,18 @@ function spTick(u, dt) {
   if (mv.tornado && sk.fire && !sk.struck) { const r = Math.min(1, c1 / mv.full); sk.fire.reach = 0.1 + 0.9 * r; sk.fire.power = 0.5 + 0.8 * r;
     if (c1 >= mv.strike) { sk.struck = true; dragonHit(u, mv, sk.dmgK || 1); sk.fire.power = 1.4; if (sk.fl) { sk.fl.stop(0.3); sk.fl = null; } } }
   if (mv.tornado && sk.struck && sk.fire) sk.fire.power = Math.max(0, sk.fire.power - dt * 2.5);
-  while (sk.hitI < mv.hits.length && c1 >= mv.hits[sk.hitI].at) spHit(u, sk, mv.hits[sk.hitI++]);
+  if (sk.st === 'DK') dkTick(u, sk, c0, c1, dt);
+  while (sk.hitI < mv.hits.length && c1 >= mv.hits[sk.hitI].at) { spHit(u, sk, mv.hits[sk.hitI++]); if (sk.st === 'DK') u.mesh.ledK = Math.max(u.mesh.ledK || 0, 0.45); } // (his lines flash with each blow)
   if (c1 >= mv.end) end(u);
 }
 // his swings (in place of the windup and strike of the others): a move of its own each, in turn; the next as soon as one is done
 PH.heroAtk = (u, t) => {
-  if (styleOf(u) !== 'SPR' || !A.zy || !A.zy.own.ZY_SP_Thrust || !t || t.dead) return false;
-  const L = MOVES.SPR.atk, mv = L[(u.atkI = (u.atkI || 0) + 1) % L.length], W = u.entry && u.entry.wset;
+  const st = styleOf(u); if (!t || t.dead || !(st === 'SPR' ? A.zy && A.zy.own.ZY_SP_Thrust : st === 'DK' ? A.dk && A.dk.own.DK_UE_VSlash : false)) return false;
+  const L = MOVES[st].atk, mv = L[(u.atkI = (u.atkI || 0) + 1) % L.length], W = u.entry && u.entry.wset;
   u.state = 'pskill'; u.st = 0; u.wantX = u.wantZ = 0; u.lastAtk = G.t; faceAt(u, t, true);
   // attack speed (Fury, gear) goes into the blows, not the pace: the moves keep the pack's own timing
   const f = u.cd0 && u.cd ? u.cd0 / u.cd : 1;
-  u.sk = { id: 'atk', mv: { ...mv, zy: true }, st: 'SPR', t: 0, tgt: t, hits: 0, sp: MOVES.SPR.atkSp, dmgK: f };
+  u.sk = { id: 'atk', mv: { ...mv, zy: true }, st, t: 0, tgt: t, hits: 0, sp: MOVES[st].atkSp, dmgK: f };
   spStart(u, u.sk); return true;
 };
 
@@ -572,8 +641,9 @@ PH.leech = (u, d) => {
       C.parts.emit(P.x, 1.0, P.z, 10, { col: 0x9fe4ff, spd: 0.7, up: 1.4, grav: -0.6, life: 0.6, size: 0.22, spread: 0.35 }); } });
     P.rescAcc = (P.rescAcc || 0) + hv; }
   const r = (!u.mesh.holy && (u.fury || 0) >= SK.leech.at ? LEECH : 0) + (u.leechB || 0); if (!r) return; const h = d * r; u.hp = Math.min(u.maxHp, u.hp + h); // (gear with life steal works at any Fury)
+  if (u.mesh.dk && (u.fury || 0) >= SK.leech.at) u.mesh.ledK = Math.max(u.mesh.ledK || 0, 0.7); // (嗜血之誓: his lines flare as it drinks)
   if (!u.leechAcc) G.fx.push({ t: 0.45, fn: () => { const v = u.leechAcc; u.leechAcc = 0; if (u.dead || v < 1) return; say(u.x, u.z, '+' + Math.round(v), '#7dff9a', 13, 2.2);
-    C.parts.emit(u.x, 1.0, u.z, 8, { col: u.mesh.holy ? HOLY_C : 0xff3a4a, spd: 0.7, up: 1.4, grav: -0.6, life: 0.55, size: 0.2, spread: 0.3 }); } });
+    C.parts.emit(u.x, 1.0, u.z, 8, { col: u.mesh.holy ? HOLY_C : u.mesh.dk ? DK_C : 0xff3a4a, spd: 0.7, up: 1.4, grav: -0.6, life: 0.55, size: 0.2, spread: 0.3 }); } });
   u.leechAcc = (u.leechAcc || 0) + h;
 };
 // the counter goes in as soon as it is free (between its own swings): the guard pose, then the blow
@@ -585,10 +655,10 @@ PH.counterAI = u => {
 };
 // the arena's buttons (arena.js): one of his moves at once at the nearest foe — no cooldown, any Fury (to watch it, slowed down)
 PH.zyMove = id => {
-  const u = G.units.find(x => x.pact && !x.dead); if (!u || styleOf(u) !== 'SPR' || u.spawnT > 0) return false;
+  const u = G.units.find(x => x.pact && !x.dead); if (!u || (styleOf(u) !== 'SPR' && styleOf(u) !== 'DK') || u.spawnT > 0) return false;
   let t = null, bd = 1e9; for (const h of hostilesOf(u)) { const d = dist(h, u); if (!h.dead && d < bd) { bd = d; t = h; } }
   if (u.state === 'pskill' && u.sk) end(u); u.state = 'idle';
-  if (id === 'rescue') { startRescue(u, G.player); return true; }
+  if (id === 'rescue') { if (styleOf(u) !== 'SPR') return false; startRescue(u, G.player); return true; }
   if (!t) { say(u.x, u.z, tr('先刷怪', 'Spawn some foes first'), '#ffd27a', 14, 2); return false; }
   if (id.startsWith('atk')) { u.atkI = +id.slice(3) - 2; return PH.heroAtk(u, t); }
   if (id === 'counter') { u.ctrQ = { src: t, shot: false, t: G.t }; return PH.counterAI(u); }
