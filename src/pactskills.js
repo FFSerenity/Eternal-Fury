@@ -127,21 +127,28 @@ MOVES.DK = {
   pace: 1.2, atkSp: 1,
   // his swings, in turn: the Vertical Slash (a step and an overhead cleave), Attack 2 Times A (a lunge and a rising cut, a second
   // step and a cut across), Attack 3 Times C (three cuts, the last after a long step)
-  atk: [{ clip: 'DK_UE_VSlash', end: 2.25, hits: [{ at: 1.27, arc: 3.4, half: 0.9, mult: 1.35, knock: 3, stun: 0.25 }] },
-    { clip: 'DK_UE_Atk2A', end: 2.55, go: [[0, 1.25], [1.25, 3.7, 1]], hits: [{ at: 0.77, arc: 3.2, half: 1.4, mult: 1.0, knock: 2.4 }, { at: 1.63, arc: 3.0, half: 1.4, mult: 1.1, knock: 2.8 }] },
-    { clip: 'DK_UE_Atk3C', end: 3.4, go: [[0, 1.3], [1.3, 5.1, 1]], hits: [{ at: 0.83, arc: 3.0, half: 1.3, mult: 0.8, knock: 1.8 }, { at: 1.6, arc: 3.2, half: 1.4, mult: 0.9, knock: 2.2 }, { at: 2.67, arc: 3.2, half: 1.3, mult: 1.3, knock: 3, stun: 0.3 }] }],
+  // (Nov 30, the person: the swings' and the skills' reach a size up — arcs 3.0-3.4 -> 3.8-4.3 m)
+  atk: [{ clip: 'DK_UE_VSlash', end: 2.25, hits: [{ at: 1.27, arc: 4.3, half: 1.0, mult: 1.35, knock: 3, stun: 0.25 }] },
+    { clip: 'DK_UE_Atk2A', end: 2.55, go: [[0, 1.25], [1.25, 3.7, 1]], hits: [{ at: 0.77, arc: 4.0, half: 1.5, mult: 1.0, knock: 2.4 }, { at: 1.63, arc: 3.9, half: 1.5, mult: 1.1, knock: 2.8 }] },
+    { clip: 'DK_UE_Atk3C', end: 3.4, go: [[0, 1.3], [1.3, 5.1, 1]], hits: [{ at: 0.83, arc: 3.8, half: 1.4, mult: 0.8, knock: 1.8 }, { at: 1.6, arc: 4.0, half: 1.5, mult: 0.9, knock: 2.2 }, { at: 2.67, arc: 4.2, half: 1.4, mult: 1.3, knock: 3, stun: 0.3 }] },
+    // (Nov 30: the two that hand the sword about — kept out at first, now with its own track, src/dkroot.js DK_TRACK) Attack 2 Times B:
+    // a lunge, the blade whirled round him twice; Spin Attack Horizontal: two cuts all round, the blade spun, a last cut ahead
+    { clip: 'DK_UE_Atk2B', end: 2.6, go: [[0, 1.3], [1.3, 4.27, 1]], hits: [{ at: 1.03, ring: 3.8, mult: 0.9, knock: 2.2 }, { at: 1.9, ring: 3.8, mult: 1.0, knock: 2.6 }] },
+    { clip: 'DK_UE_SpinH', end: 3.5, hits: [{ at: 1.13, ring: 3.8, mult: 0.75, knock: 2 }, { at: 1.6, ring: 3.8, mult: 0.75, knock: 2 }, { at: 3.17, arc: 4.0, half: 1.4, mult: 1.1, knock: 2.8 }] }],
   // 赤轮斩: Spin Attack Vertical — a step, then the blade wheeling end over end as he rolls forward (1.25-2.1: the dash, stretched or cut
   // to land on the target), the last cleave into the ground at 2.07
-  charge: { clip: 'DK_UE_SpinV', end: 3.0, max: 9, go: [[0, 1.25, 1], [1.25, 2.25], [2.25, 4.6, 1]], run: [1.25, 2.02, 0.9, 1.0, 0.5], charge: [0.1, 1.25, 1.6],
-    hits: [{ at: 2.07, arc: 3.4, half: 1.0, mult: 1.6, knock: 3.2, stun: 0.8 }], slam: { at: 2.07, ahead: 2.6, r: 2.6, rings: 1 } },
+  charge: { clip: 'DK_UE_SpinV', end: 3.0, max: 9, go: [[0, 1.25, 1], [1.25, 2.25], [2.25, 4.6, 1]], run: [1.25, 2.02, 0.9, 1.5, 0.5], charge: [0.1, 1.25, 1.6],
+    hits: [{ at: 2.07, arc: 4.4, half: 1.1, mult: 1.6, knock: 3.2, stun: 0.8 }], slam: { at: 2.07, ahead: 2.6, r: 3.4, rings: 1 } },
   // 血誓招架: the parry (the Defend clip's guard), then the Vertical Slash's cleave from its height, its qi fanned wide
   guard: { chance: 0.25, keep: 0.4, word: tr('招架', 'Parry'), pose: 'DK_UE_Defend', poseAt: 0.2, poseT: 0.2, clip: 'DK_UE_VSlash', at: 0.25, hit: 0.356, mult: 1.3, fan: true },
-  // 猩红龙卷: Tornado Attack — whirling turns as he drives some 4 m in, a cut all round at each turn
-  whirl: { clip: 'DK_UE_Tornado', end: 2.6, go: [[0, 2.0, 0.65], [2.0, 3.9, 1]], hits: [0.8, 1.15, 1.45, 1.85].map(at => ({ at, ring: 3.0, mult: 0.75, knock: 1.8 })), charge: [0, 0.6, 0.8] },
+  // 猩红龙卷: Tornado Attack — whirling turns as he drives some 4 m in (the last high in the air), a cut all round at each turn; he comes
+  // down at 1.82 with the blade into the ground (Nov 30, the person: the floor splits, the screen shakes, a blast rolls out)
+  whirl: { clip: 'DK_UE_Tornado', end: 2.6, go: [[0, 2.0, 0.65], [2.0, 3.9, 1]], hits: [...[0.8, 1.15, 1.45].map(at => ({ at, ring: 3.8, mult: 0.75, knock: 1.8 })), { at: 1.82, ring: 4.2, mult: 1.2, knock: 3, stun: 0.5 }],
+    charge: [0, 0.6, 0.8], slam: { at: 1.82, ahead: 1.0, r: 3.6, rings: 2, wave: 0.7 } },
   // 断罪裂地: Meshy's Charged Ground Slam — the blade raised two-handed and held (his lines and a blood-red fire gathering), brought down
   // into the ground at 1.75: three rings of red light; the strongest blow he has, and it cuts down the weak
   sunder: { clip: 'DK_Charged_Ground_Slam', sp: 0.85, end: 2.55, charge: [0.3, 1.65, 2.6], fire: true,
-    hits: [{ at: 1.75, ring: 3.6, mult: 3.2, knock: 3.5, stun: 1.0, exec: true }], slam: { at: 1.75, ahead: 1.6, r: 3.6, rings: 3, mult: 0.9 } },
+    hits: [{ at: 1.75, ring: 4.5, mult: 3.2, knock: 3.5, stun: 1.0, exec: true }], slam: { at: 1.75, ahead: 1.6, r: 4.5, rings: 3, wave: 2.6 } },
 };
 // his own touches on a move each frame (see MOVES.DK): the gathering light, the dash cutting through, the slam
 function dkTick(u, sk, c0, c1, dt) {
@@ -170,7 +177,7 @@ function dkSlam(u, sk, o) {
     say(h.x, h.z, tr('斩杀', 'Cut down'), '#ff5a4a', 17, 2); damage(u, h, h.hp + 1, { quiet: true, noFx: true }); }
   for (let i = 1; i < (o.rings || 1); i++) { const R = o.r * (1 + 0.5 * i); G.fx.push({ t: 0.18 * i, fn: () => { if (u.dead) return; shock(x, z, col, R, 0.5, 0.35); qiWaves(x, z, col, 10, Math.random() * 6.3); shake(0.12, x, z); S.boom();
     for (const h of hostilesOf(u)) { const d = Math.hypot(h.x - x, h.z - z); if (h.dead || d <= R - o.r * 0.5 + h.r - 0.01 || d > R + h.r) continue;
-      damage(u, h, u.dmg * sk.mv.hits[0].mult * (o.mult || 0.5) * (sk.dmgK || 1) * (0.9 + Math.random() * 0.2), { knock: 2.5, fx: x, fz: z, heavy: true, quiet: true }); stunHit(h, 0.4); } } }); }
+      damage(u, h, u.dmg * (o.wave || 0.5) * (sk.dmgK || 1) * (0.9 + Math.random() * 0.2), { knock: 2.5, fx: x, fz: z, heavy: true, quiet: true }); stunHit(h, 0.4); } } }); }
 }
 // (bow: the aim held, then Archery Shot 3 once per arrow — it opens at full draw and lets go at rel of its length, the string hand
 // snapping back; the last one plays on to stop, before its arms fall)

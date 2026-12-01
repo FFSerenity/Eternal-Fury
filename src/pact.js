@@ -41,7 +41,7 @@ export const SETS = {
       'The Sentinel becomes Zhao Yun. Quick on his feet, a long reach, and every thrust runs on through the line behind the target (1.6 m further). A bow on his back: at enemies still 6–13 m off he stops and looses three piercing arrows, then goes in with the spear.') },
   // the Crimson Oathblade (黑骑士): the skeleton becomes the dark knight — slow and heavy, the longest reach of the blades, every swing a
   // wide cleave that throws them back; tough under his plate. His moves are the Unreal pack's greatsword clips (pactskills.js MOVES.DK)
-  DK: { name: tr('血誓巨剑', 'Oathblade'), style: tr('黑骑士', 'Dark Knight'), icon: '🗡️', mv: 2.2, hp: 1.25, dmg: 1.6, arm: 12, cd: 1.7, wind: 0.6, range: 2.1, eva: 0.14, arc: 1.4, side: 0.9, knock: 3.2, heavy: true,
+  DK: { name: tr('血誓巨剑', 'Oathblade'), style: tr('黑骑士', 'Dark Knight'), icon: '🗡️', mv: 2.2, hp: 1.25, dmg: 1.6, arm: 12, cd: 1.7, wind: 0.6, range: 2.6, eva: 0.14, arc: 1.4, side: 0.9, knock: 3.2, heavy: true,
     desc: tr('骸骨卫士化身黑骑士。巨剑和他一样高，每一剑都扫开面前一大片并击退；铠甲厚、生命高，但脚步慢、闪避低。胸前符文、头盔目缝和剑身的红光会随技能亮起。',
       'The Sentinel becomes the Dark Knight. A blade as tall as he is: every swing cuts a wide swathe and throws them back; heavy plate and more life, but slow on his feet and hard to miss. The red light in his rune, his visor and his blade flares with his skills.') },
 };

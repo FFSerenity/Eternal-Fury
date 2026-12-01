@@ -12,7 +12,7 @@
 # Spine: Manny has five spine bones and two neck bones; his three spine bones follow spine_02 / spine_04 / spine_05. Fingers stay as the
 # game poses them (fists). Out: his armature with the new clips only, named <Name>; tools/zy-fix-rig.mjs merges them in by bone name.
 # Usage: SWORD_JSON=.. ROOT_JS=.. python3 tools/bl_dk_ue.py -- <zhao yun meshy.glb> <out.glb> Name=clip.fbx[@first-last] ...   (Blender as a Python module)
-import bpy, sys
+import bpy, sys, os
 from mathutils import Matrix, Vector, Quaternion
 
 argv = sys.argv[sys.argv.index('--') + 1:]
@@ -113,6 +113,9 @@ for b in arm.data.bones:
 rest = {b.name: b.matrix_local.copy() for b in order}
 rel = {b.name: (rest[b.parent.name].inverted() @ rest[b.name]) if b.parent else rest[b.name] for b in order}
 KEEP = [M(n) for n in BODY]
+import math
+TRACK = set(filter(None, os.environ.get('TRACK', '').split(','))); TRK = {}; LEAN = {}  # (clips whose sword track is written; the torso's lean, Manny / his)
+CQ = Quaternion((1, 0, 0), -math.pi / 2)  # Blender's world (z up) to glTF's (y up)
 SPEAR = {}  # clip -> the spear per frame, in his right hand's frame (see below)
 ROOT = {}  # clip -> its root motion per frame (30 fps): forward, his left (his model's metres), turn to his left (radians), from its start
 for name, path, rng in clips:
@@ -127,6 +130,7 @@ for name, path, rng in clips:
         # own: mostly within ~10 cm of hand_r — or of hand_l, where the clip hands the spear over (the spin's middle)
         ik = (fm @ farm.pose.bones['ik_hand_r'].matrix).decompose()
         spr.append((ik[0].copy(), ik[1].copy(), (fm @ farm.pose.bones['hand_r'].matrix).translation.copy()))
+        if fr == f0: v = (fm @ farm.pose.bones['neck_01'].head) - (fm @ farm.pose.bones['pelvis'].head); LEAN[name] = [math.degrees(math.atan2(-v.y, v.z))]
         rots.append({M(n): (fm @ farm.pose.bones[MAP[n]].matrix).to_quaternion() @ D[n] for n in BODY})
         # his thighs' midpoint on Manny's (scaled; the ankles on his ankle height), his hips bone placed from it
         p = (fm @ farm.pose.bones['thigh_l'].head + fm @ farm.pose.bones['thigh_r'].head) / 2
@@ -163,6 +167,13 @@ for name, path, rng in clips:
         ax = mid - wr; L = ax.length; ax = ax / L; ky = th - wr; ky = (ky - ax * ky.dot(ax)).normalized(); kz = ax.cross(ky)
         Fq = Matrix((ax, ky, kz)).transposed().to_quaternion(); off = Fq.inverted() @ ((g_s - hR) * SCALE / L)
         spear.append((off, Fq.inverted() @ q_s))
+        if i == 0: v = P[M('Neck')].translation - P[M('Hips')].translation; LEAN[name].append(math.degrees(math.atan2(-v.y, v.z)))
+        # a clip that sets the sword down (TRACK): where it is each frame in his model's own space (glTF's: y up) — off his hand as
+        # above while in it, where Manny's is (on his scale) once let go (more than 0.2-0.45 m off the hand), its turn Manny's
+        if name in TRACK:
+            d = (g_s - hR).length; w = min(1.0, max(0.0, (d - 0.2) / 0.25)); w = w * w * (3 - 2 * w)
+            pw = (wr + (g_s - hR) * SCALE).lerp(Vector((g_s.x * SCALE, g_s.y * SCALE, (g_s.z - ankle_src) * SCALE + rest_ankle)), w)
+            qg = CQ @ q_s; TRK.setdefault(name, []).append([pw.x, pw.z, -pw.y, qg.x, qg.y, qg.z, qg.w])
     SPEAR[name] = spear
     n = len(frames)
     for bn in KEEP:
@@ -186,9 +197,18 @@ if os.environ.get('ROOT_JS'):
         f.write('export const DK_ROOT = {\n')
         for k, r in ROOT.items(): f.write(f"  DK_UE_{k}: [{', '.join(f'{v:.3f}' for row in r for v in row)}],\n")
         f.write('};\n')
+        if TRK:
+            f.write('// the sword where Unreal had it in the clips that set it down (TRACK: Flex — planted point-down beside him, leaned on, taken up),\n')
+            f.write('// per frame at 30 fps in his model\'s own space (y up, his model\'s metres): its place (where the grip is) and its turn (x y z w).\n')
+            f.write('export const DK_TRACK = {\n')
+            for k, r in TRK.items(): f.write(f"  DK_UE_{k}: [{', '.join(f'{v:.4f}' for row in r for v in row)}],\n")
+            f.write('};\n')
     print('WROTE', os.environ['ROOT_JS'], list(ROOT))
 # the sword in his right hand: per clip the mean place and turn over its frames and how far any frame strays from them
 allo, allq, rep = Vector(), None, {}
+print('LEAN (deg forward, Manny / his, first frame):', {k: [round(a, 1) for a in v] for k, v in LEAN.items()})
+if os.environ.get('TRACK_JSON'): json.dump({k: [round(x, 4) for row in v for x in row] for k, v in TRK.items()}, open(os.environ['TRACK_JSON'], 'w'))
+for k in TRACK: SPEAR.pop(k, None)  # (the mean place in the hand: not from the clips that set it down)
 qs = [q for k, r in SPEAR.items() for o, q in r]; q0 = qs[0]; acc = [0.0, 0.0, 0.0, 0.0]
 for q in qs:
     if q.dot(q0) < 0: q = -q

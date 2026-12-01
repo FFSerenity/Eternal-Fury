@@ -1006,6 +1006,22 @@ function zyFighting(u) {
   if (u.zyFT > G.t) return u.zyF; u.zyFT = G.t + 0.33;
   return (u.zyF = G.t - (u.lastHit ?? -99) < 4 || G.t - (u.lastAtk ?? -99) < 4 || G.units.some(e => e.side === 'enemy' && !e.dead && e.aggro && Math.hypot(e.x - u.x, e.z - u.z) < 12));
 }
+// the dark knight at rest (待命): no fight near and standing still a moment, he drives his sword into the ground beside him and leans on
+// it, arms crossed (DK_Rest_In, then DK_Rest over and over); a fight near or a step to take, and he pulls it up onto his shoulder first
+// (DK_Rest_Out, a little quick). False when not resting (the usual stand / walk)
+const DK_REST_AFTER = 1.2, DK_OUT_SP = 1.5;
+function dkRest(u, m, dt, sp) {
+  const own = A.dk && A.dk.own; if (!own || !own.DK_Rest_In) return false;
+  const calm = sp <= 0.3 && !zyFighting(u); u.dkStill = calm ? (u.dkStill || 0) + dt : 0;
+  let R = m.dkRest || ''; if (R && !/^DK_Rest/.test(m.curName || '')) R = m.dkRest = ''; // (a blow or a skill took over: the rest is over)
+  const act = m.cur, done = act && act.time >= act.getClip().duration - 0.04;
+  if (R === 'in' || R === 'loop') {
+    if (!calm) { m.dkRest = 'out'; play(m, 'DK_Rest_Out', { once: true, restart: true, speed: DK_OUT_SP, fade: 0.25 }); return true; }
+    if (R === 'in' && (done || m.curName !== 'DK_Rest_In')) { m.dkRest = 'loop'; play(m, 'DK_Rest', { fade: 0.3 }); } return true; }
+  if (R === 'out') { if (m.curName === 'DK_Rest_Out' && !done && (sp <= 0.3 || act.time < 0.6 * act.getClip().duration)) return true; m.dkRest = ''; return false; } // (walking off: away once the sword is up)
+  if (u.dkStill >= DK_REST_AFTER) { m.dkRest = 'in'; play(m, 'DK_Rest_In', { once: true, restart: true, fade: 0.3 }); return true; }
+  return false;
+}
 function animate(u, dt, sp) {
   const m = u.mesh, a = AN(u);
   if (m.fly != null && !u.dead) m.model.position.y = m.fly + Math.sin(G.t * 3.1 + u.id) * 0.09; // hovering, bobbing
@@ -1018,6 +1034,8 @@ function animate(u, dt, sp) {
   if (u.stun > 0) { if (!u.stunAnim) { u.stunAnim = true; play(m, a.hit, { once: true, restart: true, speed: 1.5, fade: 0.05 }); } return; }
   u.stunAnim = false;
   if (u.state === 'cast' || u.state === 'channel' || u.state === 'summon') { play(m, a.cast || 'Spellcasting', { speed: 1.2 }); return; }
+  if (m.dk && dkRest(u, m, dt, sp)) return;
+  else if (m.dk && m.dkRest) m.dkRest = '';
   if (m.hero) { const w = m.walk || 'Walk_SNS', ref = m.zy && A.zy.own ? ZY_WALK_REF * m.model.scale.x : m.dk ? DK_WALK_REF * m.model.scale.x : w === 'Walk_GS' ? 2.02 : 1.56; // (Zhao Yun: his own walk) // walk only (no run yet); strides from the clips' root travel, world m/s
     const fight = m.zy && zyFighting(u), wsp = Math.max(0.6, Math.min(1.6, sp / ref)); // (Zhao Yun in a fight: the spear walk, the spear held ready — out of one, the calm walk)
     if (sp > 0.3 && fight && A.zy.own[ZY_FIGHT_WALK]) play(m, ZY_FIGHT_WALK, { speed: Math.max(0.6, Math.min(1.7, sp / (ZY_FIGHT_WALK_REF * m.model.scale.x))), fade: 0.22 });

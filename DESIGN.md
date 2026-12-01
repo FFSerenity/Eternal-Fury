@@ -449,6 +449,24 @@ as the spear makes it Zhao Yun. An epic one waits on a relic stand in the camp (
   and on), 3.2×, a 1 s stun, the weak (non-elites under 25%) cut down. 嗜血之誓 Blood Oath (leech): Life Steal, his lines flaring.
 - Stats (pact.js SETS.DK): slow (2.2), much life (1.25×) and plate (+12), the heaviest blows (1.6×), long reach (2.1), little evasion.
 - The arena has a row of his moves (试炼场 → 卫士 · 召唤师 → 黑骑士).
+- Nov 30, second pass (the person's notes):
+  - His guard leaned too far forward: it is the Unreal idle's own lean (~30° hips to neck on Manny, ~23° on him; his head lower
+    still) — a turn back up the spine and neck baked into DK_UE_Idle at load (assets.js DK_POSTURE: spine −14°, neck and head −6°).
+  - His rest (待命: no fight near, standing still 1.2 s; units.js dkRest): the Unreal Flex clip, cut in three by tools/dk-fix-rig.mjs —
+    DK_Rest_In (he swings the sword point-down into the ground beside him, a gesture, settles), DK_Rest (a still stretch, 5.1–7.2 s,
+    there and back: he leans on it, arms crossed), DK_Rest_Out (he pulls it up onto his shoulder; played 1.5×) when a fight comes near
+    or he must move. The sword follows Unreal's own track there (src/dkroot.js DK_TRACK: written by tools/bl_dk_ue.py for the clips
+    that let go of it — off his hand while he holds it, where Manny's is once let go — eased from the hand over 0.3 s).
+  - The same track brings back three clips left out before: Unreal's death (DK_UE_Dead: he drives the sword into the ground as he
+    falls; it stands beside him) for his death, and Attack 2 Times B and Spin Attack Horizontal as two more swings in his turn.
+  - Every Unreal clip moved 0.14 m to his left so the guard's feet stand on his spot (their middle measured on him); Flex's slow
+    sideways travel taken out too (both off the sword's track as well).
+  - The Ruinous Slam's sword came down flat and slanting (Meshy's clip was made for a hammer): turned in his hand for that clip
+    (DK_GRIP_FIX, worked out at its blow: the blade in his fore-and-aft plane, its edge leading) — it now goes up straight overhead
+    and comes down edge first.
+  - Reach a size up: the swings' arcs 3.8–4.3 m (were 3.0–3.4), the Wheel's 4.4, the Tornado's turns 3.8, the Slam 4.5; SETS.DK range
+    2.6. The Crimson Tornado now ends as he lands from its leap (1.82 s): a blow all round (4.2 m, a stun), the floor split, the screen
+    shaken, two rings of red light.
 
 ## 野外的敌人 / The wilds' foes (Nov 2026)
 The wilds hold no skeletons: the living (KayKit Adventurers — Knight, Barbarian, Rogue, Rogue Hooded, and the Mage *with* its hat;

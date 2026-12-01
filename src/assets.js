@@ -8,6 +8,7 @@ import { runeCircle } from './vfx.js';
 import { ELEM, WEAPONS, ARMORS, QUAL } from './data.js';
 import { PACT } from './state.js';
 import { ZY_SPEAR } from './zyroot.js';
+import { DK_TRACK } from './dkroot.js';
 
 export const A = { chars: {}, clips: {}, props: {}, crits: {}, hero: null, heroClips: {}, heroWeap: {}, zy: null, dk: null, ready: false };
 const ZY_WEAP = new Set();
@@ -33,7 +34,7 @@ export async function loadAll(onProgress = () => {}) {
     else if (kind === 'heroweap') { for (const n of g.scene.children) if (!ZY_WEAP.has(n.name)) A.heroWeap[n.name] = n; }
     else if (kind === 'zyweap') for (const n of g.scene.children) { ZY_WEAP.add(n.name); A.heroWeap[n.name] = n; } // (Zhao Yun's spear, bow and quiver: his spear wins over the weapon sheet's, whichever file comes in first)
     else if (kind === 'dkweap') for (const n of g.scene.children) A.heroWeap[n.name] = n; // (the dark knight's greatsword, Crimson Oathblade)
-    else if (kind === 'dk') { heroFists(g.scene, DK_PALM); A.dk = { palm: palmsOf(g.scene, DK_PALM), scene: g.scene, own: Object.fromEntries(g.animations.map(c => [c.name, c])) }; } // 黑骑士: the greatsword knight's own model and motions
+    else if (kind === 'dk') { heroFists(g.scene, DK_PALM); A.dk = { palm: palmsOf(g.scene, DK_PALM), scene: g.scene, own: Object.fromEntries(g.animations.map(c => [c.name, c])) }; dkPosture(g.scene, A.dk.own); } // 黑骑士: the greatsword knight's own model and motions
     else if (kind === 'zy') { const pl = zyPalms(g.scene); heroFists(g.scene, ZY_PALM); A.zy = { palm: pl, scene: g.scene, own: Object.fromEntries(g.animations.map(c => [c.name, c])) }; } // 赵云: the spear style's own model and motions
     else for (const n of g.scene.children) A.props[n.name] = n;
     onProgress(++done / jobs.length);
@@ -165,7 +166,7 @@ export const zyOwn = name => !!name && (name.startsWith('ZY_') || !!ZY_ALIAS[nam
 // charged slam). Red LED lines on his breastplate's rune, behind his visor and along the sword (an emissive mask: tools/dk-glow.py).
 // The Sentinel's clip names he is asked for stand for his own (DK_ALIAS); any other is moved over from the Sentinel's as for Zhao Yun.
 export const DK_ALIAS = { Stand: 'DK_UE_Idle', Walk_DK: 'DK_UE_Walk', Walk_GS: 'DK_UE_Walk', Walk_SNS: 'DK_UE_Walk', Run_DK: 'DK_UE_Run', Rise: 'DK_Arise',
-  Dead: 'DK_Fall_Dead_from_Abdominal_Injury', GS_Death: 'DK_Fall_Dead_from_Abdominal_Injury', GS_Hit: 'DK_UE_Hit', DodgeB: 'DK_UE_JumpBack' };
+  Dead: 'DK_UE_Dead', GS_Death: 'DK_UE_Dead', GS_Hit: 'DK_UE_Hit', DodgeB: 'DK_UE_JumpBack' }; // (Dead: the Unreal death — he drives the sword into the ground as he falls, and it stands there beside him)
 // his walk's stride speed at time scale 1, in his model's metres a second (the Unreal walk's cycle: the planted foot's travel)
 export const DK_WALK_REF = 0.9;
 export const DK_C = 0xff2a1a, DK_TRAIL = 0xff4a32; // his light (the LED red) and his swings' trail
@@ -177,6 +178,23 @@ export const DK_PALM = { Left: [-0.928, -0.189, -0.322], Right: [0.904, -0.211, 
 // the sword in his right hand as Unreal held it (tools/bl_dk_ue.py: the mean over every frame of the clips he uses), in a frame of the hand
 // made from three points — x: wrist to middle knuckle, y: toward the thumb's root (square to x), z = x × y: where its grip is (in
 // wrist-to-knuckle lengths from the wrist) and its turn (its blade along its +y, its width along +x)
+// his guard (the Unreal idle) stands him bent well forward — as Manny's does, ~30° from the hips to the neck, the head lower still; the
+// person found it leaned a little too far: a turn back up the spine and the neck baked into it at load (degrees, + forward; tests:
+// globalThis.__dkPosture), the way the Sentinel's posture is (bakePosture)
+const DK_POSTURE = { Spine: -5, Spine1: -5, Spine2: -4, Neck: -3, Head: -3 }, DK_POSTURE_CLIPS = ['DK_UE_Idle'];
+function dkPosture(scene, clips) {
+  const P = globalThis.__dkPosture || DK_POSTURE, D = {}; scene.updateMatrixWorld(true);
+  for (const [n, deg] of Object.entries(P)) { const b = deg && findBone(scene, 'mixamorig:' + n); if (!b) continue;
+    const W = b.getWorldQuaternion(new THREE.Quaternion()); D[b.name] = W.clone().invert().multiply(pitchX(deg)).multiply(W); }
+  for (const c of DK_POSTURE_CLIPS) if (clips[c]) postMul(clips[c], D);
+}
+// his rest (待命, when no fight is near: units.js): the Unreal Flex clip cut in three (tools/dk-fix-rig.mjs) — the span of Flex each
+// plays (DK_Rest there and back), for the sword's own track (DK_TRACK: planted point-down beside him while he leans on it)
+export const DK_REST_SPAN = { DK_Rest_In: [0, 5.1], DK_Rest: [5.1, 7.2, true], DK_Rest_Out: [9.8, 11.96] };
+// the sword turned in his hand for the clips that were made for another weapon (Meshy's Charged Ground Slam: a hammer's grip — the
+// blade came down flat and slanting): the turn after the mount's own, worked out on the clip (.scratch/dkcheck.html fix=: at its blow,
+// the blade in his fore-and-aft plane, its edge leading the swing)
+const DK_GRIP_FIX = { DK_Charged_Ground_Slam: [0.3563, -0.7616, 0.3685, 0.3966] };
 const DK_SWORD = { off: [0.4194, -0.0117, -0.3294], q: [0.1628, 0.9373, 0.3079, 0.0133] };
 function dkGrip(model, name, u, outline, it) {
   const src = A.heroWeap[name], hand = findBone(model, 'mixamorig:RightHand'), mid = findBone(model, 'mixamorig:RightHandMiddle1'), th = findBone(model, 'mixamorig:RightHandThumb1');
@@ -785,11 +803,35 @@ function gearTick(u, dt, emit) {
 // the dark knight's LED lines: a slow breath; a flare (u.mesh.ledK, set by his skills, pactskills.js) that dies away; dark when he falls
 function dkLed(u, dt) { const m = u.mesh, E = m.dk && m.u.uEmC; if (!E) return; m.ledT = (m.ledT || 0) + dt; m.ledK = Math.max(0, (m.ledK || 0) - dt * (m.ledDecay || 1.6));
   E.value.w = u.dead ? Math.max(0, E.value.w - dt * 0.8) : 0.92 + 0.08 * Math.sin(m.ledT * 2.1) + m.ledK; }
+const _dq = new THREE.Quaternion(), _dq2 = new THREE.Quaternion(), _dp = new _V(), _ds = new _V(), _dM = new THREE.Matrix4(), _dM2 = new THREE.Matrix4();
+// the dark knight's sword each frame: its turn in the hand (DK_GRIP_FIX, eased in and out), and while he rests — or plays a clip that lets
+// go of it (DK_TRACK: thrown, dropped) — its own track instead of his hand (eased from the hand over the first 0.15-0.3 s; the rest's
+// way out eased back over its last). True while the track has it (no floor stop then:
+// it is planted in the floor)
+function dkSword(m, g, dt) {
+  const U = g.userData; if (!U.qRest) { U.qRest = U.q0.clone(); U.pRest = g.position.clone(); U.sRest = g.scale.clone(); U.fixW = 0; U.fixQ = new THREE.Quaternion(); }
+  const name = m.curName || '', fx = DK_GRIP_FIX[name]; if (fx) U.fixQ.fromArray(fx);
+  U.fixW += ((fx ? 1 : 0) - U.fixW) * Math.min(1, dt * 12);
+  U.q0.copy(U.qRest); if (U.fixW > 0.001) U.q0.slerp(_dq.copy(U.qRest).multiply(U.fixQ), U.fixW);
+  g.position.copy(U.pRest); g.scale.copy(U.sRest);
+  const S = DK_REST_SPAN[name], T = S ? DK_TRACK.DK_UE_Flex : DK_TRACK[name], act = m.cur; if (!T || !act) return false;
+  const t = act.time, sm = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }; let tt = t, w = sm(t / 0.15); // (a clip of its own: its track from the start)
+  if (S) { const L = S[1] - S[0]; tt = S[2] ? S[0] + (t <= L ? t : 2 * L - t) : S[0] + t; w = name === 'DK_Rest_In' ? sm(t / 0.3) : name === 'DK_Rest_Out' ? 1 - sm((t - L + 0.3) / 0.3) : 1; }
+  if (w <= 0.001) return false;
+  const n = T.length / 7, f = Math.max(0, Math.min(n - 1.001, tt * 30)), i = Math.floor(f), k = f - i, a = i * 7, b = a + 7;
+  _dp.set(T[a] + (T[b] - T[a]) * k, T[a + 1] + (T[b + 1] - T[a + 1]) * k, T[a + 2] + (T[b + 2] - T[a + 2]) * k);
+  _dq.set(T[a + 3], T[a + 4], T[a + 5], T[a + 6]); _dq2.set(T[b + 3], T[b + 4], T[b + 5], T[b + 6]); _dq.slerp(_dq2, k);
+  const hand = g.parent; hand.updateWorldMatrix(true, false); m.model.updateWorldMatrix(true, false);
+  const s = U.sRest.x * hand.getWorldScale(_ds).x / m.model.getWorldScale(_ds).x; // (its size in the model's own units)
+  _dM.compose(_dp, _dq, _ds.set(s, s, s)).premultiply(m.model.matrixWorld); _dM2.copy(hand.matrixWorld).invert().multiply(_dM).decompose(_dp, _dq, _ds);
+  g.position.lerpVectors(U.pRest, _dp, w); g.quaternion.slerpQuaternions(U.q0, _dq, w); return true;
+}
 export function heroWeaponPose(u, dt, emit) {
   plumeTick(u, dt, emit); soulTick(u, dt, emit); holyTick(u, dt, emit); gearTick(u, dt, emit); dkLed(u, dt);
   const m = u.mesh, sh = m.weap && m.weap.l; if (sh && sh.userData.q0) shieldHang(sh, dt);
   if (m.zy && m.weap && m.weap.bowL && m.weap.bowL.visible && !globalThis.__noBowFit) zyBow(m);
   const g = m.weap && m.weap.r; if (!g || !g.userData.q0) return;
+  if (m.dk && dkSword(m, g, dt)) return; // (the dark knight's sword set down while he rests)
   // the greatsword drags only while it stands or walks (any other clip — swings, skills, dodges, death, the rise — carries it)
   const loco = /^(Stand|Walk_|Run_)/.test(m.curName || '') || !(m.cur && m.cur.isRunning()), drag = m.style === 'GS' && loco && !(u.spawnT > 0) ? 1 : 0;
   m.dragW = (m.dragW ?? drag) + (drag - (m.dragW ?? drag)) * Math.min(1, dt * 8);
