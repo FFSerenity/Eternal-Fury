@@ -666,7 +666,9 @@ PH.zyMove = id => {
   let t = null, bd = 1e9; for (const h of hostilesOf(u)) { const d = dist(h, u); if (!h.dead && d < bd) { bd = d; t = h; } }
   if (u.state === 'pskill' && u.sk) end(u); u.state = 'idle';
   if (id === 'rescue') { if (styleOf(u) !== 'SPR') return false; startRescue(u, G.player); return true; }
-  if (!t) { say(u.x, u.z, tr('先刷怪', 'Spawn some foes first'), '#ffd27a', 14, 2); return false; }
+  // (no foe on the field — Nov 30, the person's buttons "did nothing" with the field empty: the move goes at a spot ahead of him instead,
+  // 6 m off for the charge, 2.5 m for the rest, so it can be watched without spawning anything)
+  if (!t) { const D = id === 'charge' ? 6 : 2.5; t = { x: u.x + Math.sin(u.face) * D, z: u.z + Math.cos(u.face) * D, r: 0.4, dead: false, maxHp: 1, hp: 1, spot: true }; }
   if (id.startsWith('atk')) { u.atkI = +id.slice(3) - 2; return PH.heroAtk(u, t); }
   if (id === 'counter') { u.ctrQ = { src: t, shot: false, t: G.t }; return PH.counterAI(u); }
   return start(u, id, t);
